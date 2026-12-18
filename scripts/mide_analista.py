@@ -32,11 +32,9 @@ import numpy as np
 import pandas as pd
 
 from engine.analyst import build_analyst
-from engine.data import MarketData
+from engine.data import MarketData, PKL
 from engine.levels import build_levels
 from engine.smc import compute_smc
-
-PKL = Path(r"E:\Proyectos IA\trading\oro\backtest-fractal\xauusd_m5_histdata.pkl")
 
 WARMUP = 700      # velas de contexto para compute_smc
 MAX_WAIT = 24     # velas (2 h) para que se llene una entrada pendiente

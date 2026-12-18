@@ -61,7 +61,6 @@ from engine.accounts import (  # noqa: E402
     hit_rate_limit,
     init_db,
     refill_user,
-    register_user,
     reset_due_credits,
     reset_password,
 )
@@ -209,10 +208,16 @@ def _rate_bucket(request: Request) -> str:
 
 @app.middleware("http")
 async def rate_limit_mw(request: Request, call_next):
-    """Máximo 30 requests/minuto por usuario (o por IP si no hay JWT) en todos los /api."""
-    if not request.url.path.startswith("/api/"):
+    """Máximo 30 requests/minuto por usuario (o por IP si no hay JWT) en todos los /api.
+
+    También aplica a /admin/*: sin esto el refill se podía intentar sin límite
+    (fuerza bruta del X-Admin-Token). En admin el bucket siempre es por IP.
+    """
+    path = request.url.path
+    if not (path.startswith("/api/") or path.startswith("/admin/")):
         return await call_next(request)
-    allowed, retry_after, _count = await asyncio.to_thread(hit_rate_limit, _rate_bucket(request))
+    bucket = f"ip:{request.client.host}" if path.startswith("/admin/") else _rate_bucket(request)
+    allowed, retry_after, _count = await asyncio.to_thread(hit_rate_limit, bucket)
     if not allowed:
         return JSONResponse(
             status_code=429,
