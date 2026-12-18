@@ -213,6 +213,14 @@ def build_analyst(
                 continue
             if z.get("status") == "mitigada":
                 continue
+            is_ob = "event_type" in z
+            # Congruencia con la medición (scripts/mide_analista.py): los setups
+            # "Retroceso a FVG" se midieron SOLO con FVG de status "fresca". Un
+            # FVG "tocada" queda fuera de la muestra, así que no puede llevar el
+            # historial ni el veredicto de operable de ese setup. Los OB sí se
+            # midieron con fresca + tocada.
+            if not is_ob and str(z.get("status") or "").lower() != "fresca":
+                continue
             top, bottom = float(z["top"]), float(z["bottom"])
             if direction == "long" and bottom > price + 0.25 * atr:
                 continue
@@ -221,7 +229,6 @@ def build_analyst(
             # una zona a más de 2 ATR no es un retroceso operable en 5m
             if abs((top + bottom) / 2 - price) > 2.0 * atr:
                 continue
-            is_ob = "event_type" in z
             pts = zone_points(z, is_ob)
             if pts > zone_pts:
                 zone, zone_is_ob, zone_pts = z, is_ob, pts
