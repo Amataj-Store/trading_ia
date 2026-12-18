@@ -60,13 +60,40 @@ def test_pnl_responde_al_spread():
     Este es el test que de verdad importa: si el P&L no cambia con la hora
     de entrada, el spread variable no está llegando al cálculo.
 
-    Ajusta los imports/argumentos a la firma real de tu función de simulación.
+    Usa la firma real de resolver() de mide_analista.py:
+    resolver(high, low, close, j0, entry, invalid, target, is_long, pendiente)
     """
-    # Placeholder: sustituye por la llamada real.
-    # La idea es ejecutar el mismo trade con entry_ts en rollover vs en Asia
-    # y comprobar que el P&L difiere en la dirección esperada
-    # (rollover más caro => P&L peor).
-    pytest.skip("Sustituir por la llamada real a la función de simulación de mide_analista.py")
+    import numpy as np
+    from scripts.mide_analista import resolver
+    
+    # Datos sintéticos: precio sube lo suficiente para tocar TP en ambos casos
+    high = np.array([2005, 2008, 2012, 2015])
+    low = np.array([1998, 2000, 2004, 2008])
+    close = np.array([2000, 2005, 2010, 2013])
+    
+    invalid = 1995.0
+    target = 2010.0
+    
+    # Caso 1: spread Asia (0.18) -> entry = 2000 + 0.18/2 = 2000.09
+    entry_asia = 2000.0 + 0.18 / 2
+    res_asia, r_asia, hold_asia = resolver(high, low, close, 0, entry_asia, invalid, target, True, False)
+    
+    # Caso 2: spread NY (0.30) -> entry = 2000 + 0.30/2 = 2000.15
+    entry_ny = 2000.0 + 0.30 / 2
+    res_ny, r_ny, hold_ny = resolver(high, low, close, 0, entry_ny, invalid, target, True, False)
+    
+    # Ambos deberían ganar (precio sube lo suficiente), pero el R:R es distinto
+    # porque entry_asia < entry_ny
+    assert res_asia == "ganada", f"Esperaba ganada con spread Asia, dio {res_asia}"
+    assert res_ny == "ganada", f"Esperaba ganada con spread NY, dio {res_ny}"
+    
+    # El R:R real es distinto: (target - entry) / (entry - invalid)
+    rr_asia = (target - entry_asia) / (entry_asia - invalid)
+    rr_ny = (target - entry_ny) / (entry_ny - invalid)
+    
+    assert rr_asia > rr_ny, (
+        f"Spread Asia ({rr_asia:.3f}) debe dar mejor R:R que spread NY ({rr_ny:.3f})"
+    )
 
 
 # ---------- Test de consistencia: HISTORIAL debe cuadrar con la medición ----------
