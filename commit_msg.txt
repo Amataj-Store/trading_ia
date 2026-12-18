@@ -1,0 +1,1 @@
+FIX P0: HISTORIAL sincronizado 838 trades, update_historial idempotente, tests sync e integracion
