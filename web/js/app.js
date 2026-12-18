@@ -2,13 +2,13 @@ import {
   getJSON, fmtPrice, fmtSigned, fmtPct, fmtCompact, nyTime, nyDateTime, nyDate,
   nyInputNow, nyLocalToEpoch, chartCrosshair, loadLS, saveLS, clamp, LiveFeed, nyParts, timeAgo, setPriceDigits
 } from "./api.js?v=20261217-29";
-import { ChartView, FIB_LEVELS } from "./chart.js?v=20261217-31";
+import { ChartView, FIB_LEVELS } from "./chart.js?v=20261217-32";
 import { CATALOG, catFor, defaultsFor, indicatorLabel, colorFor } from "./indicators.js?v=20261217-29";
 import {
   DEFAULT_VSESSIONS, normalizeVSessions, loadVSessions, saveVSessions, currentVisualPhase, nextVisualPhase,
   overlapWindows, describeNyClock, scheduleSummary, rgbCss, rgbaCss
 } from "./vsessions.js?v=20261217-29";
-import { initAuth, fetchContext, onAuthChange } from "./auth.js?v=20261217-29";
+import { initAuth, fetchContext, onAuthChange, askAnalystRemote, creditsLeft } from "./auth.js?v=20261217-32";
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -1406,9 +1406,41 @@ function renderAnalyst() {
   if (state.analystChat.length) body.scrollTop = body.scrollHeight;
 }
 
-function askAnalyst(q) {
+// Cálculos y acciones sobre el gráfico (lotes, marcar plan, alertas) se resuelven en local;
+// el resto de la conversación la responde el analista (IA) con los datos del motor.
+const LOCAL_INTENT = /lote|ganar|pierd|arriesg|cu[aá]nto|marc|dibuj|alert|avis/i;
+
+async function askAnalyst(q) {
   if (!q) return;
-  state.analystChat.push({ role: "user", text: q });
+  if (LOCAL_INTENT.test(q)) { askAnalystLocal(q); return; }
+  const chat = state.analystChat;
+  if (creditsLeft() <= 0) {
+    chat.push({ role: "user", text: q }, { role: "bot", text: "Te quedaste sin créditos de análisis, así que no puedo responderte con el analista. Recarga o pásate a Pro. El gráfico, las zonas y tus operaciones siguen funcionando igual." });
+    state.analystChat = chat.slice(-12);
+    renderAnalyst();
+    return;
+  }
+  const history = chat.filter((m) => !m.pending).slice(-6).map((m) => ({ role: m.role, text: m.text }));
+  chat.push({ role: "user", text: q }, { role: "bot", text: "Pensando…", pending: true });
+  renderAnalyst();
+  const res = await askAnalystRemote({ q, tf: state.tf, symbol: state.symbol, history });
+  const i = state.analystChat.findIndex((m) => m.pending);
+  if (i >= 0) state.analystChat.splice(i, 1);
+  if (res.ok && res.data?.ok && res.data.answer) {
+    state.analystChat.push({ role: "bot", text: res.data.answer });
+    state.analystChat = state.analystChat.slice(-12);
+    renderAnalyst();
+  } else if (res.status === 402) {
+    state.analystChat.push({ role: "bot", text: "Te quedaste sin créditos de análisis. Recarga o pásate a Pro; el gráfico sigue disponible." });
+    renderAnalyst();
+  } else {
+    askAnalystLocal(q, true); // IA no disponible: respuesta local, sin cobrar crédito
+  }
+}
+
+function askAnalystLocal(q, skipUser = false) {
+  if (!q) return;
+  if (!skipUser) state.analystChat.push({ role: "user", text: q });
   const a = state.context?.analyst;
   let answer = "Aún estoy cargando la estructura. Prueba en unos segundos.";
   if (a) {

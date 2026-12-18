@@ -369,6 +369,26 @@ export async function fetchContext(path) {
   return res;
 }
 
+export function creditsLeft() {
+  if (!user) return 0;
+  return user.plan === "admin" ? Infinity : Number(user.credits) || 0;
+}
+
+// Chat 1 a 1 con el analista: cuesta 1 crédito por respuesta. Con 402 se avisa;
+// el gráfico y las herramientas siguen funcionando.
+export async function askAnalystRemote(payload) {
+  let res;
+  try {
+    res = await request("/api/analyst/chat", { method: "POST", body: JSON.stringify(payload) });
+  } catch {
+    return { ok: false, status: 0, data: null };
+  }
+  if (res.status === 401) expireSession();
+  applyCreditHeaders(res);
+  if (res.status === 402) { setCredits(0); showCreditsBanner(); }
+  return res;
+}
+
 /* ------------------------------------------------------------------ arranque */
 
 function bindEvents() {

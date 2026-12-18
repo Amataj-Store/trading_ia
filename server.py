@@ -70,6 +70,7 @@ from engine.data import DEFAULT_SYMBOL, MarketData, SYMBOL_NAMES, TF_RULES  # no
 from engine.fractal import detect_fractal, ny_box  # noqa: E402
 from engine.levels import build_levels  # noqa: E402
 from engine.llm_narrative import humanize_with_meta  # noqa: E402
+from engine.llm_chat import ask_blocking  # noqa: E402
 from engine.medidor import sma_stats  # noqa: E402
 from engine.sessions import build_sessions  # noqa: E402
 from engine.smc import compute_smc  # noqa: E402
@@ -577,6 +578,44 @@ async def _serve_human(request: Request, ctx: dict, endpoint: str, analyst_only:
     credits = fresh["credits"] if fresh else max(0, int(user.get("credits") or 0) - 1)
     response.headers.update(_credit_headers(fresh.get("plan", plan) if fresh else plan, credits, used=1))
     return out_analyst if analyst_only else {**ctx, "analyst": out_analyst}
+
+
+class ChatIn(BaseModel):
+    q: str = Field(min_length=1, max_length=400)
+    tf: str = "5m"
+    symbol: str = DEFAULT_SYMBOL
+    history: list[dict] = Field(default_factory=list, max_length=8)
+
+
+@app.post("/api/analyst/chat")
+async def analyst_chat(request: Request, response: Response, body: ChatIn):
+    """Chat 1 a 1 con el analista: 1 crédito por respuesta. Sin créditos → 402; el gráfico sigue libre."""
+    user = getattr(request.state, "user", None)
+    if not user:
+        return _unauthorized()
+    plan = user.get("plan", "free")
+    if int(user.get("credits") or 0) <= 0:
+        return JSONResponse(
+            status_code=402,
+            content={"error": "credits_exhausted", "plan": plan},
+            headers=_credit_headers(plan, 0),
+        )
+    ctx = await asyncio.to_thread(get_context, body.tf, body.symbol)
+    out = await asyncio.to_thread(ask_blocking, body.q.strip(), ctx, body.history)
+    if not out.get("ok"):
+        # Modelo caído o sin clave: no se cobra y el cliente usa sus respuestas locales.
+        response.headers.update(_credit_headers(plan, user.get("credits") or 0))
+        return {"ok": False, "error": out.get("error")}
+    charged = await asyncio.to_thread(
+        debit_credit, user["id"], "/api/analyst/chat",
+        int(out.get("prompt_tokens") or 0), int(out.get("completion_tokens") or 0),
+    )
+    if not charged:
+        return JSONResponse(status_code=402, content={"error": "credits_exhausted", "plan": plan}, headers=_credit_headers(plan, 0))
+    fresh = await asyncio.to_thread(get_user_by_id, user["id"])
+    credits = fresh["credits"] if fresh else max(0, int(user.get("credits") or 0) - 1)
+    response.headers.update(_credit_headers(fresh.get("plan", plan) if fresh else plan, credits, used=1))
+    return {"ok": True, "answer": out["answer"]}
 
 
 @app.get("/api/symbols")
