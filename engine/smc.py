@@ -130,7 +130,37 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
         }
 
     d = df.tail(max_bars).copy()
-    t = (d.index.astype("int64") // 10**6).to_numpy(dtype=np.int64)
+    # Velas con NaN en OHLC (pkl sucio, huecos del proveedor) rompen las
+    # comparaciones silenciosamente y pueden emitir zonas con top/bottom None.
+    d = d.dropna(subset=["open", "high", "low", "close"])
+    if len(d) < 30:
+        return {
+            "bias": "neutral",
+            "trend": 0,
+            "summary": "Sin datos suficientes para leer estructura.",
+            "events": [],
+            "swings": [],
+            "orderBlocks": [],
+            "fvgs": [],
+            "fvgs_open": [],
+            "liquidity": [],
+            "premiumDiscount": None,
+            "atr": None,
+        }
+    # Timestamps en SEGUNDOS desde epoch, la unidad de todo el sistema:
+    # data.py (velas, quote), sessions.py, fractal.py, analyst.py (compara
+    # con quote["time"]) y el chart (lightweight-charts usa UTCTimestamp en
+    # segundos). Antes se dividía entre 10**6: con un índice datetime64[ns]
+    # eso da MILISEGUNDOS, el chart no encontraba las velas (xForTime → null,
+    # OB/FVG/BOS/liquidez nunca se dibujaban) y la frescura de barridos y
+    # desplazamientos en analyst.py daba age=0 (todo "fresco" para siempre).
+    # Se normaliza según la resolución real del índice (ns/us/ms/s).
+    try:
+        _unit = d.index.unit  # pandas >= 2.0
+    except AttributeError:  # pragma: no cover - pandas 1.x
+        _unit = "ns"
+    _div = {"ns": 10**9, "us": 10**6, "ms": 10**3, "s": 1}.get(_unit, 10**9)
+    t = (d.index.astype("int64") // _div).to_numpy(dtype=np.int64)
     o = d["open"].to_numpy(dtype=float)
     h = d["high"].to_numpy(dtype=float)
     l = d["low"].to_numpy(dtype=float)
@@ -278,7 +308,7 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
         if status == "mitigada":
             continue
         if _f(top) <= _f(bottom):
-            continue  # hueco menor que la precisión mostrada
+            continue  # hueco menor que la precisión mostrado
         gap = top - bottom
         if i + 1 < n and gap >= 0.1 * (atr_now or 0):
             if direction == "bull":

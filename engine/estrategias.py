@@ -10,6 +10,17 @@ ventaja positiva (lo que funciona día tras día con datos, no corazonadas).
 'prioridad' = R medio ajustado por tamaño de muestra: R * n / (n + 30).
 Premia la ventaja medida y penaliza las muestras cortas (un 100% con 2
 casos no puede competir con un 74% con 241).
+
+NOTA (2026-12-19): estos números se midieron con el motor ANTERIOR al fix
+de unidades de timestamp de smc.py, en el que la frescura de barridos y
+desplazamientos estaba desactivada de hecho (age siempre 0). Con el motor
+corregido el analista dispara esos setups solo con barridos ≤ 4 h y
+desplazamientos ≤ 2 h, es decir, un subconjunto de lo medido. Conviene
+re-medir (python scripts/mide_analista.py 12 8) y actualizar esta tabla.
+
+Otra condición de la medición: los instantes evaluados caen SOLO en las
+ventanas Londres 02:00-05:00 NY y NY 08:00-12:00 NY (mide_analista.py las
+exige). Fuera de esas horas el historial no fue medido.
 """
 from __future__ import annotations
 

@@ -29,8 +29,11 @@ PERIODOS = (9, 21)
 
 SESIONES = {
     "asia": {"nombre": "Asia (20:00-02:00 NY)", "rangos": [(20 * 60, 24 * 60), (0, 2 * 60)]},
-    "londres": {"nombre": "Londres (03:00-07:00 NY)", "rangos": [(3 * 60, 7 * 60)]},
-    "ny": {"nombre": "NY (08:00-13:00 NY)", "rangos": [(8 * 60, 13 * 60)]},
+    # Mismas ventanas que engine/sessions.py y engine/fractal.py:
+    # Londres 02:00-05:00 NY y NY 08:00-12:00 NY (antes 03-07 y 08-13,
+    # incongruente con las sesiones que mide y opera el analista).
+    "londres": {"nombre": "Londres (02:00-05:00 NY)", "rangos": [(2 * 60, 5 * 60)]},
+    "ny": {"nombre": "NY (08:00-12:00 NY)", "rangos": [(8 * 60, 12 * 60)]},
     "todo": {"nombre": "Todo el día", "rangos": None},
 }
 
