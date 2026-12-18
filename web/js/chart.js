@@ -671,14 +671,14 @@ export class ChartView {
         showSmc ? smc.events || null : null,
         showSmc ? smc.swings || null : null,
         showSmc ? smc.liquidity || null : null,
-        showFvgs ? smc.fvgs || null : null
+        showFvgs ? this._candleSig() : null
       ] : null;
       keys.smc = `${xview}|${yview}|s${showSmc ? 1 : 0}|f${showFvgs ? 1 : 0}|${JSON.stringify(data)}`;
     }
     if (this.layers.box !== false) keys.box = `${xview}|${yview}|${JSON.stringify(c.box?.today || c.box?.latest || null)}`;
     if (this.layers.levels !== false) keys.levels = `${xview}|${yview}|${JSON.stringify(c.levels?.levels || null)}`;
     if (this.layers.fractal) {
-      keys.fractal = `${xview}|${yview}|h${this.tf}|${JSON.stringify(c.fractal?.signals || null)}`;
+      keys.fractal = `${xview}|${yview}|h${this.tf}|${this._candleSig()}`;
     }
     return keys;
   }
@@ -956,7 +956,6 @@ export class ChartView {
       if (xa == null || xb == null) return null;
       return xa + (xb - xa) * ((t - a.time) / (b.time - a.time));
     };
-    const labelCand = [];
     const gradCache = new Map();
     ctx.save();
     for (const b of bands) {
@@ -995,71 +994,12 @@ export class ChartView {
       ctx.fillStyle = grad;
       ctx.fillRect(a, 0, w, plotH);
       ctx.globalAlpha = 1;
-      if (w >= 18) labelCand.push({ a, z, w, b });
-    }
-    // Etiquetas abajo (nombre + horario NY), sin bordes y en filas para que las
-    // franjas estrechas (solapes de 1 h) no se pisen entre sí.
-    const rows = [];
-    const placed = [];
-    for (const c of labelCand) {
-      c.live = nowSec >= c.b.start && nowSec < c.b.end;
-      // Nombre abreviado (NY, LDN, ASIA…) y horario solo si la franja es ancha.
-      c.label = shortBandLabel(c.b);
-      c.showHours = c.w >= 64;
-      ctx.font = "800 9.5px Inter, system-ui, sans-serif";
-      const nameW = ctx.measureText(c.label).width;
-      let hoursW = 0;
-      if (c.showHours) {
-        ctx.font = "650 8.5px Inter, system-ui, sans-serif";
-        hoursW = ctx.measureText(c.b.hours).width;
-      }
-      const bw = Math.round(Math.max(nameW, hoursW)) + 12 + (c.live ? 9 : 0);
-      const bh = c.showHours ? 27 : 17;
-      const center = (c.a + c.z) / 2;
-      const lx = Math.round(Math.max(4, Math.min(plotW - bw - 4, center - bw / 2)));
-      let row = -1;
-      for (let r = 0; r < LABEL_ROWS_MAX; r++) {
-        const boxes = rows[r] || (rows[r] = []);
-        if (!boxes.some((o) => lx < o.x + o.w + LABEL_GAP && lx + bw + LABEL_GAP > o.x)) {
-          boxes.push({ x: lx, w: bw });
-          row = r;
-          break;
-        }
-      }
-      if (row < 0) continue;
-      placed.push({ x: lx, y: Math.max(6, plotH - 24 - bh - row * 32), bw, bh, b: c.b, c });
-    }
-    for (const p of placed) {
-      ctx.save();
-      ctx.shadowColor = "rgba(28,18,44,.12)";
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 2;
-      ctx.fillStyle = "rgba(255,255,255,.94)";
-      rounded(ctx, p.x, p.y, p.bw, p.bh, 7);
-      ctx.fill();
-      ctx.restore();
-      const tx = p.x + 6 + (p.c.live ? 9 : 0);
-      if (p.c.live) {
-        // Bombillita de la etiqueta en vivo: mismo verde que el chip del header.
-        ctx.fillStyle = "#17b978";
-        ctx.beginPath();
-        ctx.arc(p.x + 10.5, p.y + 8.5, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.font = "800 9.5px Inter, system-ui, sans-serif";
-      ctx.fillStyle = p.c.live ? (p.b.textColor || "#3b3350") : "#8b8597";
-      ctx.fillText(p.c.label, tx, p.c.showHours ? p.y + 11.5 : p.y + p.bh / 2 + 3.3);
-      if (p.c.showHours) {
-        ctx.font = "650 8.5px Inter, system-ui, sans-serif";
-        ctx.fillStyle = p.c.live ? "rgba(84,76,100,.84)" : "rgba(139,133,151,.72)";
-        ctx.fillText(p.b.hours, tx, p.y + 21.5);
-      }
     }
     ctx.restore();
   }
 
   _drawSmc(ctx, smc, plotW, plotH) {
-    if (!smc) return;
+    smc = smc || {};
     // Cada interruptor manda sobre lo suyo: SMC (OB, BOS/CHoCH, liquidez y swings)
     // y FVG son independientes; activar FVG con SMC apagado ya pinta los huecos.
     const showSmc = this.layers.smc !== false;
@@ -1067,14 +1007,23 @@ export class ChartView {
     if (!showSmc && !showFvg) return;
     ctx.save();
     const zones = [];
-    if (showFvg) for (const z of smc.fvgs || []) zones.push({ ...z, kind: "FVG" });
+    if (showFvg) for (const z of this._fvgZones()) zones.push({ ...z, kind: "FVG" });
     if (showSmc) for (const z of smc.orderBlocks || []) zones.push({ ...z, kind: "OB" });
+    // Etiquetas alineadas a la derecha y sin pisarse entre sí.
+    const used = [];
+    const place = (y, step = 12) => {
+      for (let k = 0; k < 8 && used.some((u) => Math.abs(u - y) < 11); k++) y += step;
+      used.push(y);
+      return y;
+    };
     for (const z of zones) {
       if (z.top == null || z.bottom == null) continue;
       const x1 = this.xForTime(z.time);
       if (x1 == null || x1 >= plotW) continue;
       const a = Math.max(0, x1);
-      const b = plotW; // zona desde la vela que la genera hasta el borde derecho
+      // Zona desde la vela que la genera hasta el borde derecho; si ya se rellenó, hasta esa vela.
+      let b = plotW;
+      if (z.end != null) { const xe = this.xForTime(z.end); if (xe != null) b = Math.min(plotW, xe); }
       if (b <= a) continue;
       const y1 = this.yForPrice(z.top);
       const y2 = this.yForPrice(z.bottom);
@@ -1084,58 +1033,54 @@ export class ChartView {
       if (top + h < 0 || top > plotH) continue;
       const bull = z.dir === "bull";
       const fvg = z.kind === "FVG";
-      ctx.fillStyle = bull
-        ? (fvg ? "rgba(12,155,98,.15)" : "rgba(12,155,98,.17)")
-        : (fvg ? "rgba(229,72,77,.14)" : "rgba(229,72,77,.16)");
-      ctx.fillRect(a, Math.max(0, top), Math.max(1, b - a), Math.min(plotH, h));
-      ctx.strokeStyle = bull
-        ? (fvg ? "rgba(12,155,98,.44)" : "rgba(12,155,98,.66)")
-        : (fvg ? "rgba(229,72,77,.42)" : "rgba(229,72,77,.64)");
-      ctx.lineWidth = fvg ? 1 : 1.2;
-      ctx.setLineDash(fvg ? [4, 3] : []);
-      ctx.strokeRect(a + 0.5, Math.max(0, top) + 0.5, Math.max(1, b - a) - 1, Math.max(1, Math.min(plotH, h)) - 1);
+      const rgb = bull ? "12,155,98" : "229,72,77";
+      const tt = Math.max(0, top), hh = Math.min(plotH, h), ww = Math.max(1, b - a);
       ctx.setLineDash([]);
-      if (b - a > 34 && top > 0 && top < plotH - 12) {
-        ctx.font = "800 8px Inter, system-ui, sans-serif";
-        ctx.fillStyle = bull ? "rgba(4,90,60,.92)" : "rgba(150,30,35,.92)";
-        ctx.fillText(`${fvg ? "FVG" : z.kind}${bull ? "+" : "-"}`, a + 4, Math.max(12, top + 12));
+      if (fvg) { // solo un relleno suave: sin borde ni texto
+        ctx.fillStyle = `rgba(${rgb},${bull ? 0.17 : 0.16})`;
+        ctx.fillRect(a, tt, ww, hh);
+        continue;
       }
+      ctx.fillStyle = `rgba(${rgb},.13)`;
+      ctx.fillRect(a, tt, ww, hh);
+      ctx.strokeStyle = `rgba(${rgb},.85)`;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(a + 0.5, tt + 0.5, ww - 1, Math.max(1, hh) - 1);
+      if (top > 4 && top < plotH - 16 && ww > 30) this._tag(ctx, `OB ${bull ? "\u25B2" : "\u25BC"}`, plotW - 6, place(top + 12), bull ? "rgb(4,110,72)" : "rgb(170,36,42)", "right");
     }
     if (!showSmc) { ctx.restore(); return; }
-    // Eventos de estructura (BOS/CHoCH): el nivel roto se prolonga como referencia.
-    for (const e of (smc.events || []).slice(-8)) {
+    // BOS/CHoCH: línea desde el swing roto hasta la vela de ruptura, con la etiqueta centrada.
+    const cs = this.candles || [];
+    for (const e of (smc.events || []).slice(-6)) {
       if (e.level == null) continue;
-      const x = this.xForTime(e.time);
-      if (x == null || x < 0 || x >= plotW - 8) continue;
+      const x2 = this.xForTime(e.time);
       const y = this.yForPrice(e.level);
-      if (y == null || y < 6 || y > plotH - 6) continue;
-      const up = e.dir === "up";
-      ctx.strokeStyle = up ? "rgba(12,155,98,.5)" : "rgba(229,72,77,.5)";
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(plotW, y); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.font = "800 7.5px Inter, system-ui, sans-serif";
-      ctx.fillStyle = up ? "rgba(4,110,72,.9)" : "rgba(160,34,40,.9)";
-      ctx.fillText(`${e.type} ${up ? "\u2191" : "\u2193"}`, Math.min(x + 3, plotW - 44), Math.max(9, y - 3));
+      if (x2 == null || x2 < 0 || x2 > plotW || y == null || y < 8 || y > plotH - 8) continue;
+      const up = e.dir === "up", tol = Math.abs(e.level) * 2e-6 + 1e-6;
+      const k = cs.findIndex((c) => c.time === e.time);
+      let o = Math.max(0, k - 20);
+      for (let j = k - 1; j >= 0 && k - j < 500; j--) {
+        if (Math.abs((up ? cs[j].high : cs[j].low) - e.level) <= tol) { o = j; break; }
+      }
+      const x1 = Math.max(0, cs[o] ? (this.xForTime(cs[o].time) ?? 0) : 0);
+      const col = up ? "12,155,98" : "229,72,77";
+      ctx.strokeStyle = `rgba(${col},.9)`;
+      ctx.lineWidth = e.type === "CHoCH" ? 1.8 : 1.2;
+      ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+      if (x2 - x1 > 30) this._tag(ctx, e.type, (x1 + x2) / 2, up ? y - 5 : y + 13, up ? "rgb(4,110,72)" : "rgb(170,36,42)");
     }
-    // Liquidez EQH/EQL (niveles con toques repetidos).
+    // Liquidez EQH/EQL: línea sólida hasta el borde y etiqueta a la derecha.
     for (const l of (smc.liquidity || []).slice(0, 6)) {
       if (l.price == null) continue;
       const x = this.xForTime(l.time);
-      if (x == null || x < 0 || x >= plotW - 8) continue;
       const y = this.yForPrice(l.price);
-      if (y == null || y < 6 || y > plotH - 6) continue;
-      ctx.strokeStyle = "rgba(240,167,42,.62)";
+      if (x == null || x >= plotW - 8 || y == null || y < 8 || y > plotH - 8) continue;
+      ctx.strokeStyle = "rgba(217,137,12,.85)";
       ctx.lineWidth = 1;
-      ctx.setLineDash([2, 3]);
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(plotW, y); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.font = "800 7.5px Inter, system-ui, sans-serif";
-      ctx.fillStyle = "rgba(150,96,8,.92)";
-      ctx.fillText(`${l.type}${l.touches ? " \u00d7" + l.touches : ""}`, Math.min(x + 3, plotW - 48), Math.max(9, y - 3));
+      ctx.beginPath(); ctx.moveTo(Math.max(0, x), y); ctx.lineTo(plotW, y); ctx.stroke();
+      this._tag(ctx, `${l.type}${l.touches ? " \u00d7" + l.touches : ""}`, plotW - 6, place(y - 5, -12), "rgb(150,96,8)", "right");
     }
-    // Swings confirmados (SH/SL, HH/LH/HL/LL): puntos con etiqueta de estructura.
+    // Swings confirmados (SH/SL, HH/LH/HL/LL).
     let prevHigh = null, prevLow = null;
     for (const s of smc.swings || []) {
       if (s.price == null) continue;
@@ -1148,57 +1093,99 @@ export class ChartView {
       else { tag = prevLow == null ? "SL" : (s.price > prevLow ? "HL" : "LL"); prevLow = s.price; }
       ctx.fillStyle = high ? "#e5484d" : "#0c9b62";
       ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
-      ctx.font = "800 7.5px Inter, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(tag, Math.max(12, Math.min(plotW - 12, x)), Math.max(9, Math.min(plotH - 3, high ? y - 6 : y + 12)));
+      this._tag(ctx, tag, Math.max(12, Math.min(plotW - 12, x)), Math.max(10, Math.min(plotH - 3, high ? y - 7 : y + 15)), high ? "rgb(170,36,42)" : "rgb(4,110,72)");
     }
     ctx.textAlign = "start";
     ctx.restore();
   }
 
-  _drawFractal(ctx, plotW, plotH) {
-    const sigs = this.context?.fractal?.signals || [];
-    const cs = this.candles;
-    if (!sigs.length || !cs.length) return;
-    const step = tfSeconds(this.tf);
-    // Vela más cercana al instante de la señal: el patrón se calcula en 5m y en
-    // otras temporalidades se ancla a la vela que contiene ese momento.
-    const nearest = (t) => {
-      let lo = 0, hi = cs.length - 1;
-      while (lo < hi) {
-        const mid = (lo + hi) >> 1;
-        if (cs[mid].time < t) lo = mid + 1; else hi = mid;
+  // Texto legible sobre cualquier fondo: contorno blanco y relleno de color.
+  _tag(ctx, text, x, y, color, align = "center") {
+    ctx.font = "600 10px Inter, system-ui, sans-serif";
+    ctx.textAlign = align;
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(255,255,255,.92)";
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+  }
+
+  _candleSig() {
+    const cs = this.candles, l = cs && cs.length ? cs[cs.length - 1] : null;
+    return l ? `${cs.length}|${l.time}|${l.high}|${l.low}` : "0";
+  }
+
+  // Pivotes de 5 velas (fractal de Williams): máximo más alto que las 2 velas de cada lado, mínimo más bajo.
+  _swingPivots(n = 2) {
+    const cs = this.candles || [], sig = this._candleSig();
+    if (this._pivCache?.sig === sig) return this._pivCache.list;
+    const list = [];
+    for (let i = n; i < cs.length - n; i++) {
+      let hi = true, lo = true;
+      for (let k = 1; k <= n && (hi || lo); k++) {
+        if (cs[i - k].high >= cs[i].high || cs[i + k].high > cs[i].high) hi = false;
+        if (cs[i - k].low <= cs[i].low || cs[i + k].low < cs[i].low) lo = false;
       }
-      let best = cs[lo];
-      if (lo > 0 && Math.abs(cs[lo - 1].time - t) <= Math.abs(best.time - t)) best = cs[lo - 1];
-      return best;
-    };
+      if (hi) list.push({ i, high: true });
+      if (lo) list.push({ i, high: false });
+    }
+    this._pivCache = { sig, list };
+    return list;
+  }
+
+  _drawFractal(ctx, plotW, plotH) {
+    const cs = this.candles;
+    if (!cs || cs.length < 5) return;
+    const xa = this.xForTime(cs[cs.length - 1].time), xb = this.xForTime(cs[cs.length - 2].time);
+    if (xa != null && xb != null && xa - xb < 3) return; // vista muy comprimida: se ocultan
     ctx.save();
-    for (const s of sigs) {
-      if (s.time == null) continue;
-      const t = +s.time;
-      const c = nearest(t);
-      if (!c || Math.abs(c.time - t) > step * 1.5) continue;
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "rgba(255,255,255,.95)";
+    for (const p of this._swingPivots()) {
+      const c = cs[p.i];
       const x = this.xForTime(c.time);
       if (x == null || x < -6 || x > plotW + 6) continue;
-      const long = s.dir === "long";
-      const y = this.yForPrice(long ? c.low : c.high);
-      if (y == null || y < 2 || y > plotH - 2) continue;
-      const color = long ? "#0891b2" : "#d6318f";
-      const dy = long ? 11 : -11;
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.85;
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + dy); ctx.stroke();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(x, y + dy, 3, 0, Math.PI * 2); ctx.fill();
-      ctx.font = "800 7.5px Inter, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("F", x, Math.max(8, Math.min(plotH - 2, y + dy + (long ? 11 : -6))));
+      const y0 = this.yForPrice(p.high ? c.high : c.low);
+      if (y0 == null) continue;
+      const y = y0 + (p.high ? -7 : 7);
+      if (y < 3 || y > plotH - 3) continue;
+      ctx.fillStyle = p.high ? "#d6318f" : "#0891b2";
+      ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
-    ctx.textAlign = "start";
     ctx.restore();
+  }
+
+  // FVG calculados con las mismas velas del gráfico: hueco entre la vela 1 y la 3.
+  // Se acortan al rellenarse parcialmente y terminan en la vela que los cierra del todo.
+  _fvgZones() {
+    const cs = this.candles || [], sig = this._candleSig();
+    if (this._fvgCache?.sig === sig) return this._fvgCache.list;
+    const out = [], rng = [0];
+    for (let i = 0; i < cs.length; i++) rng.push(rng[i] + (cs[i].high - cs[i].low));
+    for (let i = 2; i < cs.length; i++) {
+      const a = cs[i - 2], c = cs[i];
+      const atr = (rng[i + 1] - rng[Math.max(0, i - 13)]) / Math.min(14, i + 1);
+      const min = Math.max(atr * 0.1, 1e-9);
+      let dir, top, bottom;
+      if (c.low - a.high > min) { dir = "bull"; top = c.low; bottom = a.high; }
+      else if (a.low - c.high > min) { dir = "bear"; top = a.low; bottom = c.high; }
+      else continue;
+      let end = null;
+      for (let j = i + 1; j < cs.length; j++) {
+        if (dir === "bull") {
+          if (cs[j].low <= bottom) { end = cs[j].time; break; }
+          if (cs[j].low < top) top = cs[j].low;
+        } else {
+          if (cs[j].high >= top) { end = cs[j].time; break; }
+          if (cs[j].high > bottom) bottom = cs[j].high;
+        }
+      }
+      out.push({ time: cs[i - 1].time, dir, top, bottom, end });
+    }
+    const list = out.filter((z) => z.end == null).slice(-60);
+    this._fvgCache = { sig, list };
+    return list;
   }
 
   _drawBox(ctx, box, plotW, plotH) {

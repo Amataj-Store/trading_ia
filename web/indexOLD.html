@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a12">
+<meta name="description" content="OroDesk: mesa de análisis técnico dedicada al oro (XAUUSD). Sesiones de Nueva York, estructura, escenarios medidos y un analista que explica el porqué. No envía órdenes.">
+<title>OroDesk · XAUUSD · El oro se lee, no se adivina</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css?v=20261217-29">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap">
+<link rel="stylesheet" href="/css/landing.css?v=5">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-gold" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f6c445"/><circle cx="12" cy="12" r="7.4" fill="#ffd766"/><text x="12" y="15.3" text-anchor="middle" font-size="7.2" font-weight="800" fill="#7a5310" font-family="system-ui">Au</text></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-candles" viewBox="0 0 24 24"><path d="M7 3v3M7 18v3M17 4v4M17 17v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="4.8" y="6" width="4.4" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14.8" y="8" width="4.4" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-fx" viewBox="0 0 24 24"><path d="M5 18c1.6 0 2.4-.9 2.8-2.7L10 6.8C10.4 5 11.3 4 12.9 4H15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M7 10h6M14 13l5 6M19 13l-5 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4 4v5h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 8.5l6 3.5-6 3.5v-7z" fill="currentColor"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 4v16" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2z" fill="currentColor"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" fill="currentColor" opacity=".75"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5 3l14 9-6.2 1.2L10 20 5 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M4 20L20 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4" cy="20" r="2" fill="currentColor"/><circle cx="20" cy="4" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-horizontal" viewBox="0 0 24 24"><path d="M3 12h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="12" r="2.2" fill="currentColor"/><circle cx="17" cy="12" r="2.2" fill="currentColor"/></symbol>
+  <symbol id="i-ray" viewBox="0 0 24 24"><path d="M4 19L20 5M20 5h-5M20 5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="19" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-channel" viewBox="0 0 24 24"><path d="M3 15l14-10M7 21l14-10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M5 18l14-10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2" opacity=".55" stroke-linecap="round"/></symbol>
+  <symbol id="i-zone" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 10h18" stroke="currentColor" stroke-width="1" opacity=".45"/></symbol>
+  <symbol id="i-fib" viewBox="0 0 24 24"><path d="M4 4h16M4 9h16M4 15h16M4 20h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 4v16" stroke="currentColor" stroke-width="1.2" opacity=".5"/></symbol>
+  <symbol id="i-measure" viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21l-5-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 15l2 2M10 12l2 2M13 9l2 2M16 6l2 2" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M8 20h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+
+  <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4H6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 7.5h4M14 7.5h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 8l10-4 10 4-10 4L2 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 10v5c0 1.8 2.7 3 6 3s6-1.2 6-3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A11 11 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.7M6.3 6.7C3.9 8.5 2.5 12 2.5 12s3.5 6 9.5 6c1.3 0 2.5-.3 3.6-.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h9a6 6 0 0 1 6 6v1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12h-9a6 6 0 0 0-6 6v1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.9 6.2.8-4.6 4.3 1.2 6.2L12 17.1 6.4 20.2l1.2-6.2L3 9.7l6.2-.8L12 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7V5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="3.5" height="14" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-9 6 9 6V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14M6 6l9 6-9 6V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-6-7-2z" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6l8-3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ============ portada pública: sin sesión no se abre el escritorio ============ -->
+<div class="landing" id="landing">
+  <header class="lnd-hdr">
+    <div class="lnd-wrap lnd-hdr-in">
+      <a class="lnd-logo" href="#top" aria-label="OroDesk, inicio">
+        <svg class="lnd-logo-ico ico gold" aria-hidden="true"><use href="#i-gold"/></svg>
+        <span class="lnd-logo-txt">Oro<em>Desk</em></span>
+      </a>
+      <nav class="lnd-nav" aria-label="Secciones de la portada">
+        <a href="#sesiones">Sesiones</a>
+        <a href="#metodo">Método</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#planes">Planes</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <div class="lnd-hdr-cta">
+        <button class="lnd-btn ghost sm" type="button" data-auth="login">Entrar</button>
+        <button class="lnd-btn gold sm" type="button" data-auth="register">Crear cuenta</button>
+      </div>
+    </div>
+    <div class="lnd-progress" id="lndProgress" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+    <section class="lnd-hero">
+      <div class="lnd-wrap lnd-hero-grid">
+        <div class="lnd-hero-copy lnd-reveal">
+          <span class="lnd-kicker"><i></i> XAUUSD · Oro spot · Análisis en vivo</span>
+          <h1>El oro <em>se lee.</em><br>No se adivina.</h1>
+          <p class="lnd-lead">Mesa de análisis dedicada al oro: sesiones de Nueva York, gráfico limpio y escenarios medidos contra su línea de control. Un analista que te explica el porqué. Tú decides: la plataforma no opera por ti.</p>
+          <div class="lnd-hero-cta">
+            <button class="lnd-btn gold lg" type="button" data-auth="register">Abrir mi mesa gratis <svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></button>
+            <button class="lnd-btn ghost lg" type="button" data-auth="login">Ya tengo cuenta</button>
+          </div>
+          <ul class="lnd-meta lnd-reveal">
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>20 créditos de análisis al día</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Sin tarjeta</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Solo XAUUSD</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Datos en vivo</li>
+          </ul>
+        </div>
+
+        <div class="lnd-hero-art lnd-reveal" aria-hidden="true">
+          <div class="lnd-term">
+            <div class="lnd-term-bar">
+              <span class="lnd-dots"><i></i><i></i><i></i></span>
+              <span class="lnd-term-sym">OroDesk · <b>XAUUSD</b></span>
+              <span class="lnd-term-chips"><b class="on">5m</b><b>15m</b><b>1h</b><b>4h</b></span>
+              <span class="lnd-term-price">3.691,0 <i>▲ 0,42 %</i></span>
+            </div>
+            <svg class="lnd-chart" viewBox="0 0 720 400" role="img" aria-label="Gráfico ilustrativo de XAUUSD con sesiones, escenario y línea de control">
+              <defs>
+                <linearGradient id="lndGold" x1="0" y1="1" x2="1" y2="0">
+                  <stop offset="0" stop-color="#c9932a"/><stop offset=".55" stop-color="#f6c445"/><stop offset="1" stop-color="#ffe9a8"/>
+                </linearGradient>
+                <linearGradient id="lndArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#f6c445" stop-opacity=".16"/><stop offset="1" stop-color="#f6c445" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="lndPanel" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#0c1424"/><stop offset="1" stop-color="#090e1a"/>
+                </linearGradient>
+                <filter id="lndGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#f6c445" flood-opacity=".4"/>
+                </filter>
+              </defs>
+              <rect width="720" height="400" fill="url(#lndPanel)"/>
+              <!-- bandas de sesión -->
+              <rect x="24" y="44" width="150" height="308" fill="#2bb7a8" opacity=".05"/>
+              <rect x="174" y="44" width="180" height="308" fill="#4a6cf7" opacity=".06"/>
+              <rect x="354" y="44" width="258" height="308" fill="#f6c445" opacity=".055"/>
+              <text x="36" y="32" class="lnd-svg-tag" fill="#5fd0c2">ASIA</text>
+              <text x="186" y="32" class="lnd-svg-tag" fill="#7d9bf0">LONDRES</text>
+              <text x="366" y="32" class="lnd-svg-tag" fill="#f0a24a">NUEVA YORK</text>
+              <!-- rejilla y eje -->
+              <g stroke="#ffffff" stroke-opacity=".05">
+                <path d="M24 92H612M24 150H612M24 208H612M24 266H612M24 324H612"/>
+              </g>
+              <path d="M612 20V380" stroke="#ffffff" stroke-opacity=".08"/>
+              <!-- escenario: TP / entrada / SL -->
+              <rect x="380" y="120" width="232" height="30" fill="#f6c445" fill-opacity=".10" stroke="#f6c445" stroke-opacity=".45" stroke-dasharray="4 4"/>
+              <rect x="380" y="264" width="232" height="30" fill="#e5484d" fill-opacity=".10" stroke="#e5484d" stroke-opacity=".45" stroke-dasharray="4 4"/>
+              <path d="M380 208H612" stroke="#f6c445" stroke-width="1.4" stroke-opacity=".8"/>
+              <circle cx="380" cy="208" r="3.2" fill="#f6c445"/>
+              <!-- área bajo la media + media (EMA) -->
+              <path d="M48,338.5 C52.0,337.8 64.0,334.7 72,334.2 C80.0,333.7 88.0,336.9 96,335.5 C104.0,334.1 112.0,329.4 120,325.5 C128.0,321.6 136.0,315.1 144,312.0 C152.0,308.9 160.0,310.1 168,306.9 C176.0,303.6 184.0,298.1 192,292.5 C200.0,286.9 208.0,278.2 216,273.6 C224.0,269.0 232.0,269.1 240,264.8 C248.0,260.5 256.0,254.1 264,247.8 C272.0,241.5 280.0,232.2 288,227.1 C296.0,222.0 304.0,221.4 312,217.1 C320.0,212.8 328.0,205.1 336,201.3 C344.0,197.6 352.0,195.1 360,194.6 C368.0,194.1 376.0,196.7 384,198.6 C392.0,200.5 400.0,203.1 408,205.8 C416.0,208.6 424.0,213.5 432,215.1 C440.0,216.7 448.0,216.3 456,215.2 C464.0,214.1 472.0,211.3 480,208.7 C488.0,206.1 496.0,202.0 504,199.8 C512.0,197.6 520.0,197.6 528,195.7 C536.0,193.8 544.0,191.3 552,188.5 C560.0,185.7 568.0,181.6 576,179.1 C584.0,176.6 596.0,174.6 600,173.7 L600,352 L48,352 Z" fill="url(#lndArea)"/>
+              <path d="M48,338.5 C52.0,337.8 64.0,334.7 72,334.2 C80.0,333.7 88.0,336.9 96,335.5 C104.0,334.1 112.0,329.4 120,325.5 C128.0,321.6 136.0,315.1 144,312.0 C152.0,308.9 160.0,310.1 168,306.9 C176.0,303.6 184.0,298.1 192,292.5 C200.0,286.9 208.0,278.2 216,273.6 C224.0,269.0 232.0,269.1 240,264.8 C248.0,260.5 256.0,254.1 264,247.8 C272.0,241.5 280.0,232.2 288,227.1 C296.0,222.0 304.0,221.4 312,217.1 C320.0,212.8 328.0,205.1 336,201.3 C344.0,197.6 352.0,195.1 360,194.6 C368.0,194.1 376.0,196.7 384,198.6 C392.0,200.5 400.0,203.1 408,205.8 C416.0,208.6 424.0,213.5 432,215.1 C440.0,216.7 448.0,216.3 456,215.2 C464.0,214.1 472.0,211.3 480,208.7 C488.0,206.1 496.0,202.0 504,199.8 C512.0,197.6 520.0,197.6 528,195.7 C536.0,193.8 544.0,191.3 552,188.5 C560.0,185.7 568.0,181.6 576,179.1 C584.0,176.6 596.0,174.6 600,173.7" fill="none" stroke="#5ad0c0" stroke-width="1.5" opacity=".85"/>
+              <!-- velas -->
+              <g stroke="#d9a52f" stroke-width="1.3" fill="none"><path d="M48 330.5V354.8"/><path d="M72 313.0V339.3"/><path d="M120 290.3V339.3"/><path d="M144 271.5V306.0"/><path d="M192 247.8V295.8"/><path d="M216 219.8V263.5"/><path d="M264 196.0V245.0"/><path d="M288 169.0V212.8"/><path d="M336 152.5V194.3"/><path d="M456 207.3V237.8"/><path d="M480 183.5V217.0"/><path d="M504 170.0V196.3"/><path d="M552 161.8V190.0"/><path d="M576 145.3V173.5"/><path d="M600 151.9V176.1"/></g><g fill="#f6c445"><rect x="43.5" y="338.5" width="9" height="7.3" rx="1.6"/><rect x="67.5" y="324.0" width="9" height="7.3" rx="1.6"/><rect x="115.5" y="302.3" width="9" height="29.0" rx="1.6"/><rect x="139.5" y="280.5" width="9" height="14.5" rx="1.6"/><rect x="187.5" y="258.8" width="9" height="29.0" rx="1.6"/><rect x="211.5" y="229.8" width="9" height="21.7" rx="1.6"/><rect x="259.5" y="208.0" width="9" height="29.0" rx="1.6"/><rect x="283.5" y="179.0" width="9" height="21.8" rx="1.6"/><rect x="331.5" y="164.5" width="9" height="21.8" rx="1.6"/><rect x="451.5" y="215.3" width="9" height="14.5" rx="1.6"/><rect x="475.5" y="193.5" width="9" height="14.5" rx="1.6"/><rect x="499.5" y="179.0" width="9" height="7.3" rx="1.6"/><rect x="547.5" y="171.8" width="9" height="7.2" rx="1.6"/><rect x="571.5" y="157.3" width="9" height="7.2" rx="1.6"/><rect x="595.5" y="160.9" width="9" height="7.2" rx="1.6"/></g><g stroke="#d95660" stroke-width="1.3" fill="none"><path d="M96 309.8V348.5"/><path d="M168 265.3V304.0"/><path d="M240 213.5V254.3"/><path d="M312 163.8V202.5"/><path d="M360 148.3V190.0"/><path d="M384 163.8V217.0"/><path d="M408 190.8V234.5"/><path d="M432 206.3V247.0"/><path d="M528 163.8V194.3"/></g><g fill="#f26d76"><rect x="91.5" y="316.8" width="9" height="21.7" rx="1.6"/><rect x="163.5" y="273.3" width="9" height="21.7" rx="1.6"/><rect x="235.5" y="222.5" width="9" height="21.8" rx="1.6"/><rect x="307.5" y="171.8" width="9" height="21.7" rx="1.6"/><rect x="355.5" y="157.3" width="9" height="21.7" rx="1.6"/><rect x="379.5" y="171.8" width="9" height="36.2" rx="1.6"/><rect x="403.5" y="200.8" width="9" height="21.7" rx="1.6"/><rect x="427.5" y="215.3" width="9" height="21.7" rx="1.6"/><rect x="523.5" y="171.8" width="9" height="14.5" rx="1.6"/></g>
+              <!-- línea de control -->
+              <path class="lnd-trend" d="M34 344L606 137" stroke="url(#lndGold)" stroke-width="2.2" stroke-linecap="round" opacity=".9" filter="url(#lndGlow)"/>
+              <!-- último precio en vivo -->
+              <path d="M600 162H612" stroke="#f6c445" stroke-dasharray="2 3" stroke-opacity=".7"/>
+              <circle class="lnd-pulse" cx="600" cy="162" r="14" fill="#f6c445" opacity=".16"/>
+              <circle class="lnd-pulse-core" cx="600" cy="162" r="4" fill="#ffe9a8"/>
+              <!-- eje de precios y etiquetas -->
+              <g class="lnd-svg-axis" fill="#8d97ad">
+                <text x="622" y="96">3.700,0</text><text x="622" y="328">3.668,0</text>
+              </g>
+              <rect x="618" y="125" width="86" height="20" rx="6" fill="#f6c445"/>
+              <text x="661" y="139" text-anchor="middle" class="lnd-svg-pill" fill="#1a1405">TP 3.694,0</text>
+              <rect x="618" y="198" width="86" height="20" rx="6" fill="#f2ecdc"/>
+              <text x="661" y="212" text-anchor="middle" class="lnd-svg-pill" fill="#141018">ENT 3.684,0</text>
+              <rect x="618" y="269" width="86" height="20" rx="6" fill="#e5484d"/>
+              <text x="661" y="283" text-anchor="middle" class="lnd-svg-pill" fill="#fff">SL 3.676,0</text>
+              <rect x="618" y="152" width="86" height="20" rx="6" fill="#101a2e" stroke="#f6c445" stroke-opacity=".55"/>
+              <text x="661" y="166" text-anchor="middle" class="lnd-svg-pill" fill="#ffe9a8">3.691,0</text>
+            </svg>
+            <div class="lnd-float lnd-float-a">
+              <div class="lnd-fa-head"><span class="lnd-orb"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg></span><div><b>Analista OroDesk</b><span>XAUUSD · 5m · reglas + IA</span></div></div>
+              <p>Sesgo alcista mientras aguante sobre la caja NY. Espera ruptura y retroceso; si la muestra es corta, dice <b>NO OPERAR</b>.</p>
+              <div class="lnd-fa-foot"><span>R:R 2,4</span><span>Confianza B</span><span class="ok">Muestra 240 velas</span></div>
+            </div>
+            <div class="lnd-float lnd-float-b"><i></i><div><b id="lndFloatClock">Nueva York · --:--</b><span id="lndFloatState">Hora NY · DST automático</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lnd-hours" id="sesiones" aria-labelledby="lndHoursTitle">
+      <div class="lnd-wrap">
+        <div class="lnd-hours-card lnd-reveal">
+          <div class="lnd-hours-top">
+            <div class="lnd-hours-copy">
+              <span class="lnd-eyebrow">Sesiones del oro</span>
+              <h2 id="lndHoursTitle">La sesión que toca, <em>en vivo.</em></h2>
+              <p>Las mismas ventanas que usa el analista, en hora de Nueva York y con cambio de hora automático. Tu hora va al lado para que no hagas cuentas.</p>
+            </div>
+            <div class="lnd-clocks">
+              <div class="lnd-clock main">
+                <span>Nueva York</span>
+                <b id="lndNyClock">--:--:--</b>
+                <i id="lndNyDate">—</i>
+              </div>
+              <div class="lnd-clock">
+                <span>Tu hora</span>
+                <b id="lndLocalClock">--:--:--</b>
+                <i id="lndLocalZone">—</i>
+              </div>
+            </div>
+          </div>
+          <div class="lnd-hours-now">
+            <span class="lnd-hours-state" id="lndHoursPill"><i></i><b id="lndHoursState" aria-live="polite">—</b></span>
+            <span class="lnd-hours-next" id="lndHoursNext">—</span>
+            <span class="lnd-hours-zone">Horario de Nueva York · DST automático</span>
+          </div>
+          <div class="lnd-hrs" aria-hidden="true">
+            <div class="lnd-hrs-plot">
+              <div class="lnd-hrs-rail">
+                <span class="lnd-band s-asia" data-sess="asia" style="left:0%;width:8.3333%"><b>Asia</b></span>
+                <span class="lnd-band s-londres" data-sess="londres" style="left:8.3333%;width:12.5%"><b>Londres</b></span>
+                <span class="lnd-band s-ny" data-sess="ny" style="left:33.3333%;width:16.6667%"><b>Nueva York</b></span>
+                <span class="lnd-band s-caja" data-sess="caja" style="left:38.5417%;width:1.0417%"></span>
+                <span class="lnd-band s-asia" data-sess="asia" style="left:83.3333%;width:16.6667%"><b>Asia</b></span>
+              </div>
+              <div class="lnd-hrs-needle" id="lndHrsNeedle"><b id="lndHrsNeedleTime">--:--</b></div>
+            </div>
+            <div class="lnd-hrs-ticks">
+              <span class="first" style="left:0%">00</span><span style="left:16.6667%">04</span><span style="left:33.3333%">08</span><span style="left:50%">12</span><span style="left:66.6667%">16</span><span style="left:83.3333%">20</span><span class="last" style="left:100%">24</span>
+            </div>
+          </div>
+          <ul class="lnd-hours-legend">
+            <li class="s-asia" data-sess="asia"><i></i><b>Asia</b><span>20:00–02:00 NY</span><em>ahora</em></li>
+            <li class="s-londres" data-sess="londres"><i></i><b>Londres</b><span>02:00–05:00 NY</span><em>ahora</em></li>
+            <li class="s-ny" data-sess="ny"><i></i><b>Nueva York</b><span>08:00–12:00 NY</span><em>ahora</em></li>
+            <li class="s-caja" data-sess="caja"><i></i><b>Caja NY</b><span>09:15–09:29 NY</span><em>ahora</em></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="lnd-sec" id="metodo">
+      <div class="lnd-wrap">
+        <div class="lnd-sec-head lnd-reveal">
+          <span class="lnd-eyebrow">El método</span>
+          <h2>Tres pasos. <em>Todo medido.</em></h2>
+          <p>Nada de señales sueltas ni dibujos bonitos sin tesis. Primero el contexto, después tu escenario y al final el contraste con el analista.</p>
+        </div>
+        <div class="lnd-steps lnd-stagger">
+          <article class="lnd-step lnd-reveal">
+            <span class="lnd-num">01</span>
+            <h3>Lee el contexto</h3>
+            <p>Sesiones visuales con horario de Nueva York, caja NY 09:15–09:29, niveles y estructura. Enciende solo las capas que suman: el gráfico por defecto va limpio, sin ruido.</p>
+            <div class="lnd-tags"><span>Sesiones NY</span><span>Caja NY</span><span>Estructura</span><span>SMC / FVG opcional</span></div>
+          </article>
+          <article class="lnd-step lnd-reveal">
+            <span class="lnd-num">02</span>
+            <h3>Marca tu escenario</h3>
+            <p>Coloca una posición con lotes, riesgo en dólares y R:R por objetivo. Traza fibonacci, canal paralelo, medición, zonas y notas con imán a las velas. Todo se puede mover, estirar y deshacer.</p>
+            <div class="lnd-tags"><span>Posición y R:R</span><span>Fib / Canal</span><span>Imán a velas</span><span>Replay</span></div>
+          </article>
+          <article class="lnd-step lnd-reveal">
+            <span class="lnd-num">03</span>
+            <h3>Contrástalo con el analista</h3>
+            <p>Motor de reglas sobre velas reales más narrativa con IA. Te da sesgo, entrada, invalidación y objetivo; si no hay ventaja suficiente, te lo dice claro: <strong>esperar también es una respuesta</strong>.</p>
+            <div class="lnd-tags"><span>Entrada / SL / TP</span><span>R:R</span><span>Plan de posición</span><span>NO OPERAR</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="lnd-sec lnd-sec-tight" id="funciones">
+      <div class="lnd-wrap">
+        <div class="lnd-sec-head lnd-reveal">
+          <span class="lnd-eyebrow">Funciones</span>
+          <h2>Un escritorio. <em>Sin relleno.</em></h2>
+          <p>Lo que usas de verdad para analizar oro, junto en una sola pantalla y sin pelearte con mil pestañas.</p>
+        </div>
+        <figure class="lnd-shot lnd-reveal">
+          <div class="lnd-shot-frame">
+            <img src="/img/escritorio-orodesk.webp"
+                 srcset="/img/escritorio-orodesk-960.webp 960w, /img/escritorio-orodesk.webp 1920w"
+                 sizes="(max-width: 680px) 92vw, (max-width: 1080px) 94vw, 1160px"
+                 width="1920" height="1200" loading="lazy" decoding="async"
+                 alt="Escritorio real de OroDesk: gráfico de XAUUSD a 5 minutos con sesiones, zonas FVG, EMA 9 y VWAP, resumen del analista y panel de seguimiento con estructura, zonas activas y caja NY.">
+          </div>
+          <figcaption><span><b>Escritorio real</b> · XAUUSD 5m en vivo, sin retoques</span><span>Gráfico limpio · sesiones NY · analista · seguimiento</span></figcaption>
+        </figure>
+        <div class="lnd-bento lnd-stagger">
+          <article class="lnd-card lnd-reveal wide">
+            <span class="lnd-ico"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg></span>
+            <h3>Analista con narrativa</h3>
+            <p>Los números salen del cálculo sobre las velas; la IA solo los explica en español claro. Cada análisis gasta un crédito únicamente cuando se genera de verdad: si la respuesta viene de caché, no se cobra.</p>
+            <div class="lnd-tags"><span>Motor de reglas</span><span>Narrativa IA</span><span>Créditos transparentes</span></div>
+          </article>
+          <article class="lnd-card">
+            <span class="lnd-ico"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></span>
+            <h3>Capas que suman</h3>
+            <p>Sesiones, SMC, FVG, caja NY, niveles y fractal. Las apagadas quedan atenuadas y las activas con su color.</p>
+          </article>
+          <article class="lnd-card">
+            <span class="lnd-ico"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></span>
+            <h3>Posición completa</h3>
+            <p>Entrada, SL y varios TP en una caja proyectada. Lotes, riesgo en dólares y R:R calculados por objetivo.</p>
+          </article>
+          <article class="lnd-card">
+            <span class="lnd-ico"><svg class="ico" aria-hidden="true"><use href="#i-replay"/></svg></span>
+            <h3>Replay vela a vela</h3>
+            <p>Vuelve a cualquier sesión y avanza o retrocede como si estuvieras en directo. Practica el momento, no el resultado.</p>
+          </article>
+          <article class="lnd-card">
+            <span class="lnd-ico"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></span>
+            <h3>Alertas de precio</h3>
+            <p>Marca el nivel y se comprueba con el precio en vivo. Aviso en el navegador, sin instalar nada.</p>
+          </article>
+          <article class="lnd-card lnd-reveal wide">
+            <span class="lnd-ico"><svg class="ico" aria-hidden="true"><use href="#i-magnet"/></svg></span>
+            <h3>Dibujos que se dejan tocar</h3>
+            <p>Puntero para seleccionar y arrastrar; barra flotante con color, grosor y borrado; imán a OHLC; deshacer y rehacer; importar y exportar tus figuras en JSON. Se guardan en tu navegador y no se pierden al refrescar.</p>
+            <div class="lnd-tags"><span>Tendencia / Rayo</span><span>Canal paralelo</span><span>Fib / Medición</span><span>Nota</span></div>
+          </article>
+          <article class="lnd-card">
+            <span class="lnd-ico"><svg class="ico" aria-hidden="true"><use href="#i-gold"/></svg></span>
+            <h3>Solo oro, a fondo</h3>
+            <p>Sin menús infinitos ni mercados que no sigues: un activo, datos en vivo y toda la pantalla para leerlo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="lnd-sec lnd-sec-tight">
+      <div class="lnd-wrap">
+        <div class="lnd-honest lnd-reveal">
+          <div class="lnd-honest-copy">
+            <span class="lnd-eyebrow">Sin humo</span>
+            <h2>Lo que OroDesk <em>no hace.</em></h2>
+            <p>Un analista serio también se define por lo que se calla. Preferimos ser útiles a parecer listos.</p>
+          </div>
+          <ul class="lnd-honest-list">
+            <li><span>✕</span><div><b>No envía órdenes</b><small>Ni las va a enviar. Aquí analizas; ejecutas donde tú decidas.</small></div></li>
+            <li><span>✕</span><div><b>No promete ganancias</b><small>Habla de niveles y de lo que midió, no de resultados.</small></div></li>
+            <li><span>✕</span><div><b>No adorna una señal</b><small>Si la muestra es corta o no hay ventaja, dice esperar o NO OPERAR.</small></div></li>
+            <li><span>✕</span><div><b>No es asesoría financiera</b><small>Es una herramienta de análisis técnico. La decisión es tuya y el riesgo también.</small></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="lnd-sec" id="planes">
+      <div class="lnd-wrap">
+        <div class="lnd-sec-head lnd-reveal">
+          <span class="lnd-eyebrow">Planes</span>
+          <h2>Empieza gratis. <em>Sube si te queda corto.</em></h2>
+          <p>Los créditos solo se gastan cuando el analista genera una respuesta nueva. Si el servidor responde desde caché, no se descuenta nada.</p>
+        </div>
+        <div class="lnd-plans lnd-stagger">
+          <article class="lnd-plan lnd-reveal featured">
+            <div class="lnd-plan-top"><h3>Gratis</h3><span class="lnd-plan-badge">Para empezar</span></div>
+            <div class="lnd-price"><b>0 €</b><span>para siempre</span></div>
+            <ul>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>20 créditos de análisis al día</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Gráfico XAUUSD completo</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Sesiones NY, capas, replay y alertas</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Dibujos locales sin tope</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Plantillas del motor si no pides IA</li>
+            </ul>
+            <button class="lnd-btn gold wide" type="button" data-auth="register">Crear mi cuenta gratis</button>
+          </article>
+          <article class="lnd-plan lnd-reveal">
+            <div class="lnd-plan-top"><h3>Pro</h3><span class="lnd-plan-badge muted">Muy pronto</span></div>
+            <div class="lnd-price"><b>500</b><span>créditos al mes</span></div>
+            <ul>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Más análisis al día para quien mira el oro todo el rato</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Mismo motor y mismas reglas: desbloquea volumen, no humo</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Recarga automática cada mes</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Sin cobro en respuestas de caché</li>
+            </ul>
+            <button class="lnd-btn ghost wide" type="button" disabled>Disponible próximamente</button>
+          </article>
+        </div>
+        <p class="lnd-plans-note">¿Te quedas sin créditos? El plan gratuito se recarga cada día. No pedimos tarjeta para empezar.</p>
+      </div>
+    </section>
+
+    <section class="lnd-sec lnd-sec-tight" id="preguntas">
+      <div class="lnd-wrap lnd-faq-wrap">
+        <div class="lnd-sec-head left lnd-reveal">
+          <span class="lnd-eyebrow">Preguntas</span>
+          <h2>Antes de abrir tu mesa. <em>Lo justo.</em></h2>
+        </div>
+        <div class="lnd-faq lnd-stagger">
+          <details class="lnd-faq-item lnd-reveal" open>
+            <summary>¿OroDesk opera por mí?<i></i></summary>
+            <p>No. OroDesk no envía órdenes ni se conecta a tu bróker para ejecutar. Te muestra contexto, escenarios y un análisis explicado para que tú decidas.</p>
+          </details>
+          <details class="lnd-faq-item lnd-reveal">
+            <summary>¿Sirve para otros mercados?<i></i></summary>
+            <p>Está hecho solo para oro (XAUUSD). Preferimos leer un solo mercado a fondo antes que enseñar cuarenta gráficos vacíos.</p>
+          </details>
+          <details class="lnd-faq-item lnd-reveal">
+            <summary>¿Qué son los créditos?<i></i></summary>
+            <p>Cada análisis humanizado con IA consume un crédito, pero solo cuando la respuesta se genera de verdad. Si viene de caché o del modo plantilla, no se descuenta nada. La cuenta gratis trae 20 créditos al día.</p>
+          </details>
+          <details class="lnd-faq-item lnd-reveal">
+            <summary>¿Puedo ver el escritorio sin cuenta?<i></i></summary>
+            <p>La portada es pública, pero el escritorio de análisis se abre con una cuenta gratuita. Sin sesión iniciada no se carga el gráfico ni se puede operar en la plataforma.</p>
+          </details>
+          <details class="lnd-faq-item lnd-reveal">
+            <summary>¿Necesito instalar algo o conectar MT5?<i></i></summary>
+            <p>No. Funciona en el navegador. OroDesk ya recibe datos de oro en vivo; tú solo entras, miras y analizas.</p>
+          </details>
+          <details class="lnd-faq-item lnd-reveal">
+            <summary>¿Es consejo financiero?<i></i></summary>
+            <p>No. Operar conlleva riesgo alto y puedes perder lo que inviertes. OroDesk es una herramienta de análisis técnico y todo lo que muestra es información para tu estudio, no una recomendación personalizada.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="lnd-cta">
+      <div class="lnd-wrap lnd-cta-in lnd-reveal">
+        <span class="lnd-eyebrow">Tu mesa</span>
+        <h2>El oro se lee mejor <em>con método.</em></h2>
+        <p>Entra gratis, mira la estructura de XAUUSD y pide tu primer análisis. Sin tarjeta. Sin órdenes automáticas. Sin promesas.</p>
+        <div class="lnd-hero-cta center">
+          <button class="lnd-btn gold lg" type="button" data-auth="register">Crear cuenta gratis</button>
+          <button class="lnd-btn ghost lg" type="button" data-auth="login">Entrar</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lnd-foot">
+    <div class="lnd-wrap lnd-foot-in">
+      <div class="lnd-foot-brand">
+        <a class="lnd-logo" href="#top" aria-label="OroDesk, inicio">
+          <svg class="lnd-logo-ico ico gold" aria-hidden="true"><use href="#i-gold"/></svg>
+          <span class="lnd-logo-txt">Oro<em>Desk</em></span>
+        </a>
+        <p>Mesa de análisis técnico dedicada al oro (XAUUSD).</p>
+      </div>
+      <nav class="lnd-foot-links" aria-label="Enlaces del pie">
+        <a href="#sesiones">Sesiones</a>
+        <a href="#metodo">Método</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#planes">Planes</a>
+        <a href="#preguntas">Preguntas</a>
+        <button type="button" data-auth="login">Entrar</button>
+        <button type="button" data-auth="register">Crear cuenta</button>
+      </nav>
+    </div>
+    <div class="lnd-wrap lnd-risk">
+      <p>Operar en los mercados conlleva un riesgo alto y puedes perder todo lo que inviertes. OroDesk es una herramienta de análisis técnico y no constituye asesoría financiera ni recomendación de inversión. No envía ni ejecuta órdenes. Solo para mayores de 18 años.</p>
+      <p class="lnd-copy">© 2026 OroDesk · XAUUSD · Hecho para leer el oro con método.</p>
+    </div>
+  </footer>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="hdr">
+    <div class="hdr-left">
+      <button class="asset-btn" id="assetBtn" title="Cambiar activo">
+        <svg class="ico gold"><use href="#i-gold"/></svg>
+        <span class="asset-name" id="assetName">Oro</span>
+        <span class="asset-sym" id="assetSym">XAUUSD</span>
+        <svg class="ico chev"><use href="#i-chevron"/></svg>
+      </button>
+      <div class="price-block">
+        <span class="price" id="symPrice">—</span>
+        <span class="change" id="symChange">—</span>
+        <span class="change-time">24 h</span>
+      </div>
+      <button class="tf-chip" id="tfBtn" title="Temporalidad">
+        <span id="tfLabel">5m</span>
+        <span class="tf-clock" id="clock">--:--</span>
+      </button>
+      <span class="session-chip" id="sessionChip" title="Sesión activa"><i></i><span id="sessionChipText">—</span></span>
+      <span class="hdr-divider"></span>
+    </div>
+
+    <div class="hdr-actions">
+      <button class="hbtn" id="btnCandles" title="Tipo de gráfico y velas"><svg class="ico"><use href="#i-candles"/></svg><span>velas</span></button>
+      <button class="hbtn" id="btnIndicators" title="Indicadores (I)"><svg class="ico"><use href="#i-fx"/></svg><span>Indicadores</span></button>
+      <button class="hbtn" id="btnLayers" title="Capas"><svg class="ico"><use href="#i-layers"/></svg><span>Capas</span></button>
+      <button class="hbtn" id="btnReplay" title="Market Replay (R)"><svg class="ico"><use href="#i-replay"/></svg><span>Replay</span></button>
+      <button class="hbtn" id="btnAlerts" title="Alertas"><svg class="ico"><use href="#i-bell"/></svg><span>Alertas</span></button>
+      <button class="hbtn icon-only" id="btnPanel" title="Panel de seguimiento"><svg class="ico"><use href="#i-panel"/></svg></button>
+    </div>
+
+    <div class="hdr-right">
+      <span class="conn" id="conn" title="Conectando…"><i></i><span id="connText">MT5</span></span>
+      <div class="auth-wrap" id="authWrap">
+        <button class="auth-chip anon" id="authBtn" title="Cuenta"><svg class="ico"><use href="#i-user"/></svg><span>Iniciar sesión</span></button>
+        <div class="auth-menu" id="authMenu" hidden>
+          <div class="am-mail" id="authMenuEmail">—</div>
+          <div class="am-plan" id="authMenuPlan">—</div>
+          <button class="am-logout" id="authLogout"><svg class="ico"><use href="#i-close"/></svg>Cerrar sesión</button>
+        </div>
+      </div>
+      <button class="ai-chip" id="btnAnalyst" title="Analista (A)"><span class="orb"><svg class="ico"><use href="#i-spark"/></svg></span><span>Analista IA</span></button>
+      <button class="avatar" id="btnAccount" title="Mi cuenta y riesgo">AM</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="chart-wrap" id="chartWrap">
+      <div id="chart" class="chart"></div>
+      <canvas id="overlay" class="overlay"></canvas>
+      <div class="candle-counter" id="candleCounter" hidden>--:--</div>
+      <div class="chart-top">
+        <button class="scenario-pill" id="scenarioPill">
+          <span class="spark-dot"><svg class="ico"><use href="#i-spark"/></svg></span>
+          <span id="scenarioText">Leyendo estructura…</span>
+          <b class="scenario-grade" id="scenarioGrade" hidden>B</b>
+          <svg class="ico chev"><use href="#i-chevron"/></svg>
+        </button>
+        <button class="scenario-close" id="scenarioClose" title="Quitar plan marcado del gráfico (S)"><svg class="ico"><use href="#i-close"/></svg></button>
+        <div class="tf-hint" id="drawHint" hidden>Haz clic para colocar · Esc cancela</div>
+      </div>
+
+      <div class="replay-bar" id="replayBar" hidden>
+        <span class="rp-badge">REPLAY</span>
+        <span class="rp-time" id="rpTime">—</span>
+        <button class="rp-btn" id="rpPrev" title="Vela anterior"><svg class="ico"><use href="#i-prev"/></svg></button>
+        <button class="rp-btn primary" id="rpPlay" title="Reproducir"><svg class="ico"><use href="#i-play"/></svg></button>
+        <button class="rp-btn" id="rpNext" title="Vela siguiente"><svg class="ico"><use href="#i-next"/></svg></button>
+        <select class="rp-speed" id="rpSpeed" title="Velocidad">
+          <option value="500">0.5×</option>
+          <option value="1000" selected>1×</option>
+          <option value="300">2×</option>
+          <option value="100">5×</option>
+        </select>
+        <button class="rp-btn" id="rpExit" title="Salir del replay"><svg class="ico"><use href="#i-close"/></svg></button>
+      </div>
+
+      <div class="chart-bottom">
+        <div class="brand"><span class="brand-mark">Oro<span>Desk</span></span><span class="brand-sub" id="brandSub">XAUUSD · 5m</span></div>
+        <div class="ranges" id="ranges">
+          <button data-range="1d">1D</button><button data-range="5d">5D</button><button data-range="1m">1M</button><button data-range="3m">3M</button><button data-range="6m">6M</button><button data-range="ytd">YTD</button><button data-range="all">Todo</button>
+        </div>
+      </div>
+
+      <div class="drawbar" id="drawbar">
+        <button class="dbtn on" data-tool="pointer" title="Puntero (V)"><svg class="ico"><use href="#i-pointer"/></svg><span>Puntero</span></button>
+        <button class="dbtn" id="toolLines" title="Líneas"><svg class="ico"><use href="#i-line"/></svg><span>Líneas</span><b>›</b></button>
+        <button class="dbtn" id="toolZones" title="Zonas"><svg class="ico"><use href="#i-zone"/></svg><span>Zonas</span><b>›</b></button>
+        <button class="dbtn" data-tool="measure" title="Medir"><svg class="ico"><use href="#i-measure"/></svg><span>Medir</span></button>
+        <button class="dbtn" data-tool="text" title="Notas"><svg class="ico"><use href="#i-text"/></svg><span>Notas</span></button>
+        <button class="dbtn" data-tool="zoom" title="Lupa / zoom"><svg class="ico"><use href="#i-zoom"/></svg><span>Lupa</span></button>
+        <button class="dbtn icon-only" id="toolMagnet" aria-pressed="false" title="Imán (M)"><svg class="ico"><use href="#i-magnet"/></svg></button>
+        <span class="dsep"></span>
+        <button class="dbtn icon-only" data-tool="class" title="Modo clase"><svg class="ico"><use href="#i-cap"/></svg></button>
+        <button class="dbtn icon-only" id="toolEye" title="Ocultar dibujos"><svg class="ico"><use href="#i-eye"/></svg></button>
+        <button class="dbtn icon-only" id="toolUndo" title="Deshacer (Ctrl+Z)"><svg class="ico"><use href="#i-undo"/></svg></button>
+        <button class="dbtn icon-only" id="toolRedo" title="Rehacer (Ctrl+Y)"><svg class="ico"><use href="#i-redo"/></svg></button>
+        <button class="dbtn icon-only" id="toolDelete" title="Borrar dibujo"><svg class="ico"><use href="#i-trash"/></svg></button>
+        <button class="dbtn icon-only" id="toolMore" title="Más"><svg class="ico"><use href="#i-more"/></svg></button>
+        <button class="dbtn icon-only collapse" id="drawbarCollapse" title="Ocultar barra"><svg class="ico"><use href="#i-collapse"/></svg></button>
+      </div>
+
+      <div class="line-menu pop" id="lineMenu" hidden>
+        <button data-tool="trend"><svg class="ico"><use href="#i-line"/></svg>Tendencia</button>
+        <button data-tool="horizontal"><svg class="ico"><use href="#i-horizontal"/></svg>Horizontal</button>
+        <button data-tool="ray"><svg class="ico"><use href="#i-ray"/></svg>Rayo</button>
+        <button data-tool="channel"><svg class="ico"><use href="#i-channel"/></svg>Canal paralelo</button>
+        <button data-tool="vertical"><svg class="ico"><use href="#i-zone"/></svg>Vertical</button>
+      </div>
+      <div class="zone-menu pop" id="zoneMenu" hidden>
+        <button data-tool="rect"><svg class="ico"><use href="#i-zone"/></svg>Rectángulo</button>
+        <button data-tool="fib"><svg class="ico"><use href="#i-fib"/></svg>Fibonacci</button>
+        <button data-tool="position"><svg class="ico"><use href="#i-target"/></svg>Posición larga/corta</button>
+      </div>
+      <div class="more-menu pop" id="moreMenu" hidden>
+        <button id="moreClear">Borrar todos los dibujos</button>
+        <button id="moreExport">Exportar dibujos (JSON)</button>
+        <button id="moreImport">Importar dibujos</button>
+        <button id="moreHelp">Atajos de teclado</button>
+      </div>
+    </section>
+
+    <aside class="side" id="sidePanel">
+      <div class="side-head">
+        <div>
+          <div class="side-title">Seguimiento</div>
+          <div class="side-sub"><span id="sideSub">Oro · XAUUSD</span> <span class="dot-live" id="sideLive"></span></div>
+        </div>
+        <button class="icon-btn" id="sideClose" title="Cerrar panel"><svg class="ico"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="side-scroll">
+        <div class="side-quote">
+          <div class="sq-price" id="sidePrice">—</div>
+          <div class="sq-change" id="sideChange">—</div>
+          <div class="sq-range"><span id="sideLow">—</span><div class="range-track"><i id="sideRangeFill"></i><b id="sideRangeDot"></b></div><span id="sideHigh">—</span></div>
+          <div class="sq-meta"><span>spread <b id="sideSpread">—</b></span><span>hora NY <b id="sideClock">—</b></span></div>
+        </div>
+
+        <button class="analyst-mini" id="sideAnalyst">
+          <div class="am-top"><span class="orb small"><svg class="ico"><use href="#i-spark"/></svg></span><span>Analista · <b id="sideAnalystState">—</b></span><span class="am-conf" id="sideAnalystConf">—</span></div>
+          <div class="am-headline" id="sideAnalystHeadline">Leyendo estructura…</div>
+          <div class="am-meta"><span id="sideAnalystBias">—</span><span id="sideAnalystRr">—</span></div>
+        </button>
+
+        <section class="side-sec">
+          <div class="sec-head"><span>Sesión</span><span id="sessionStatus" class="sec-tag">—</span></div>
+          <div class="session-now" id="sessionNow">—</div>
+          <div class="session-count" id="sessionCountdown">—</div>
+          <div class="session-bars" id="sessionBars"></div>
+        </section>
+
+        <section class="side-sec">
+          <div class="sec-head"><span>Estructura</span><span id="structureBias" class="sec-tag">—</span></div>
+          <div class="structure-text" id="structureText">—</div>
+          <div class="event-list" id="structureEvents"></div>
+        </section>
+
+        <section class="side-sec">
+          <div class="sec-head"><span>Zonas activas</span><span class="sec-tag" id="zonesCount">0</span></div>
+          <div class="zone-list" id="zonesList"><div class="empty">Sin zonas cercanas.</div></div>
+        </section>
+
+        <section class="side-sec">
+          <div class="sec-head"><span>Caja NY 09:15–09:29</span><span class="sec-tag" id="boxStatus">—</span></div>
+          <div class="box-card" id="boxCard">—</div>
+        </section>
+
+        <section class="side-sec">
+          <div class="sec-head"><span>Niveles</span><span class="sec-tag" id="levelsCount">0</span></div>
+          <div class="level-list" id="levelsList"></div>
+        </section>
+
+        <div class="side-foot" id="dataInfo">Datos: HistData + MT5</div>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="mobile-nav">
+    <button data-mobile="pointer" class="on"><svg class="ico"><use href="#i-pointer"/></svg><span>Puntero</span></button>
+    <button data-mobile="draw"><svg class="ico"><use href="#i-line"/></svg><span>Dibujar</span></button>
+    <button data-mobile="alerts"><svg class="ico"><use href="#i-bell"/></svg><span>Alertas</span></button>
+    <button data-mobile="indicators"><svg class="ico"><use href="#i-fx"/></svg><span>Indicadores</span></button>
+    <button data-mobile="analyst"><span class="orb tiny"><svg class="ico"><use href="#i-spark"/></svg></span><span>IA</span></button>
+    <button data-mobile="more"><svg class="ico"><use href="#i-more"/></svg><span>Más</span></button>
+  </nav>
+
+  <div class="mobile-tools" id="mobileTools" hidden>
+    <div class="mt-head"><span>Herramientas</span><button class="icon-btn" id="mtClose"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="mt-grid">
+      <button id="mobLayers"><svg class="ico"><use href="#i-layers"/></svg><span>Capas</span></button>
+      <button id="mobCandles"><svg class="ico"><use href="#i-candles"/></svg><span>Estilo</span></button>
+      <button id="mobReplay"><svg class="ico"><use href="#i-replay"/></svg><span>Replay</span></button>
+      <button id="mobPanel"><svg class="ico"><use href="#i-panel"/></svg><span>Seguimiento</span></button>
+      <button id="mobAccount"><svg class="ico"><use href="#i-cap"/></svg><span>Cuenta</span></button>
+      <button id="mobHelp"><svg class="ico"><use href="#i-gear"/></svg><span>Ayuda</span></button>
+    </div>
+    <div class="mt-range"><span>Rango</span><div class="mt-range-btns" id="mtRanges"><button data-range="1d">1D</button><button data-range="5d">5D</button><button data-range="1m">1M</button><button data-range="3m">3M</button><button data-range="6m">6M</button><button data-range="ytd">YTD</button><button data-range="all">Todo</button></div></div>
+  </div>
+</div>
+
+<!-- ============ popovers ============ -->
+<div class="pop panel-pop" id="symbolPop" hidden>
+  <div class="pop-title">Activo</div>
+  <div class="symbol-list" id="symbolList"></div>
+</div>
+
+<div class="pop panel-pop" id="tfPop" hidden>
+  <div class="pop-title">Temporalidad</div>
+  <div class="tf-grid" id="tfGrid"></div>
+</div>
+
+<div class="pop panel-pop" id="layersPop" hidden>
+  <div class="pop-title">Capas del gráfico</div>
+  <label class="switch-row"><i class="ldot" id="laySessionsDot"></i><span>Sesiones <small id="laySessionsSub">Asia · Asia + Londres · Londres · Londres + NY pre · NY pre · NY apertura</small></span><input type="checkbox" id="laySessions" checked></label>
+  <button class="ghost-btn wide" id="btnSessionsCfg" type="button"><svg class="ico"><use href="#i-gear"/></svg>Colores y horarios de sesiones</button>
+  <label class="switch-row"><i class="ldot" style="--ld:#7a1fe0"></i><span>Zonas SMC <small>Order blocks</small></span><input type="checkbox" id="laySmc"></label>
+  <label class="switch-row"><i class="ldot" style="--ld:#0c9b62"></i><span>FVG <small>Huecos de valor (Fair Value Gaps)</small></span><input type="checkbox" id="layFvgs"></label>
+  <label class="switch-row"><i class="ldot" style="--ld:#e5484d"></i><span>Niveles <small>PDH/PDL · caja NY</small></span><input type="checkbox" id="layLevels"></label>
+  <label class="switch-row"><i class="ldot" style="--ld:linear-gradient(135deg,#22d3ee,#ec4899)"></i><span>Fractal <small>señales visuales</small></span><input type="checkbox" id="layFractal"></label>
+  <label class="switch-row"><i class="ldot" style="--ld:#3b3350"></i><span>Dibujos</span><input type="checkbox" id="layDrawings" checked></label>
+  <label class="switch-row"><i class="ldot" style="--ld:#f0b429"></i><span>Caja NY</span><input type="checkbox" id="layBox"></label>
+  <div class="pop-foot"><button class="ghost-btn" id="layReset">Restablecer</button><span>Se guarda en este navegador</span></div>
+</div>
+
+<div class="pop panel-pop" id="candlesPop" hidden>
+  <div class="pop-title">Estilo del gráfico</div>
+  <div class="seg" id="styleSeg">
+    <button data-style="candles" class="on">Velas</button><button data-style="bars">Barras</button><button data-style="line">Línea</button>
+  </div>
+  <label class="switch-row"><span>Máximo / mínimo del día</span><input type="checkbox" id="optDayLines"></label>
+  <label class="switch-row"><span>Última línea de precio</span><input type="checkbox" id="optLastLine"></label>
+  <div class="pop-foot"><span>Velas de 5 minutos</span><button class="ghost-btn" id="candlesReset">Reset</button></div>
+</div>
+
+<!-- propiedades de la figura seleccionada (color, grosor, borrar, niveles fib) -->
+<div class="draw-props" id="drawProps" hidden></div>
+
+<!-- ============ indicadores ============ -->
+<div class="modal ind-modal" id="indModal" hidden>
+  <div class="ind-panel">
+    <div class="ind-head">
+      <div class="ind-title"><span class="fx-badge">ƒx</span><span>Indicadores</span></div>
+      <div class="ind-search"><svg class="ico"><use href="#i-search"/></svg><input id="indSearch" placeholder="Busca o pregunta: ¿sigue fuerte la tendencia?" autocomplete="off"></div>
+      <button class="icon-btn" id="indClose"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="ind-tabs" id="indTabs">
+      <button data-tab="all" class="on">Todos</button><button data-tab="mine">Mis indicadores</button><button data-tab="fav">Favoritos</button><button data-tab="chart">En el gráfico</button>
+    </div>
+    <div class="ind-body" id="indList"></div>
+    <div class="ind-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>⏎</kbd> añadir</span><span><kbd>F</kbd> favorito</span><span><kbd>Esc</kbd> cerrar</span></div>
+  </div>
+</div>
+
+<!-- ============ analista ============ -->
+<section class="analyst-panel" id="analystPanel" hidden>
+  <div class="ap-head">
+    <div class="ap-title"><span class="orb"><svg class="ico"><use href="#i-spark"/></svg></span><div><b>Analista</b><span><i id="apAsset">Oro</i> · <i id="apTf">5m</i> · motor local</span></div></div>
+    <div class="ap-head-r">
+      <button class="icon-btn" id="analystMin" title="Minimizar"><span class="min-line"></span></button>
+      <button class="icon-btn" id="analystClose" title="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+  </div>
+  <div class="ap-body" id="analystBody"></div>
+  <div class="ap-chat">
+    <button class="ap-mic" id="analystMic" title="Dictar (si el navegador lo permite)"><svg class="ico"><use href="#i-mic"/></svg></button>
+    <input id="analystInput" placeholder="Pregúntale algo: ¿compro, vendo o espero?" autocomplete="off">
+    <button class="ap-send" id="analystSend" title="Enviar"><svg class="ico"><use href="#i-send"/></svg></button>
+  </div>
+</section>
+
+<!-- ============ alertas ============ -->
+<div class="modal center" id="alertsModal" hidden>
+  <div class="dialog">
+    <div class="dlg-head"><div><b>Alertas de precio</b><span>Aviso en este navegador</span></div><button class="icon-btn" id="alertsClose"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="alert-form">
+      <div class="field"><label>Precio</label><input id="alertPrice" type="number" step="0.01" inputmode="decimal" placeholder="3816.34"></div>
+      <div class="field"><label>Cuando</label><select id="alertDir"><option value="above">cruce por encima</option><option value="below">cruce por debajo</option></select></div>
+      <button class="primary-btn" id="alertAdd"><svg class="ico"><use href="#i-plus"/></svg>Añadir</button>
+    </div>
+    <div class="alert-quick" id="alertQuick"></div>
+    <div class="alert-list" id="alertList"><div class="empty">Sin alertas. Añade una o usa el escenario del analista.</div></div>
+    <div class="dlg-foot"><span>Se comprueban cada 2 s con el precio en vivo.</span><button class="ghost-btn" id="alertsPermission">Activar notificaciones</button></div>
+  </div>
+</div>
+
+<!-- ============ cuenta / riesgo ============ -->
+<div class="modal center" id="accountModal" hidden>
+  <div class="dialog">
+    <div class="dlg-head"><div><b>Mi cuenta</b><span>Configuración local de riesgo</span></div><button class="icon-btn" id="accountClose"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="account-grid">
+      <div class="field"><label>Capital (USD)</label><input id="accCapital" type="number" min="0" step="100" value="10000"></div>
+      <div class="field"><label>Riesgo por trade (%)</label><input id="accRisk" type="number" min="0.1" max="5" step="0.1" value="1"></div>
+      <div class="field"><label>Stop preferido</label><select id="accSl"><option value="structure">Estructura / caja</option><option value="fixed10">Fijo 10 $</option><option value="candle">Final de vela</option></select></div>
+      <div class="field"><label>Lotes sugeridos</label><div class="calc" id="accLots">—</div></div>
+    </div>
+    <div class="account-note" id="accNote">El cálculo usa el tick value del bróker. Revisa el lote antes de enviar cualquier orden.</div>
+    <div class="specs" id="accSpecs"></div>
+    <div class="dlg-foot"><span>No se envía ninguna orden desde OroDesk.</span><button class="primary-btn" id="accSave"><svg class="ico"><use href="#i-check"/></svg>Guardar</button></div>
+  </div>
+</div>
+
+<!-- ============ sesiones del grafico (color y horario) ============ -->
+<div class="modal center" id="sessionsModal" hidden>
+  <div class="dialog sessions-dlg">
+    <div class="dlg-head"><div><b>Sesiones del gráfico</b><span>Horario de Nueva York: se ajusta solo al horario de verano (UTC-5 invierno / UTC-4 verano)</span></div><button class="icon-btn" id="sessionsClose" title="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="sess-head"><span>Color</span><span>Nombre</span><span>Inicio NY</span><span>Fin NY</span></div>
+    <div class="sess-rows" id="sessRows"></div>
+    <div class="sess-opt">
+      <label class="switch-row"><span>Mostrar solapes <small id="sessOverlapsSub">Asia + Londres · Londres + NY pre (color mezclado automático)</small></span><input type="checkbox" id="sessOverlaps" checked></label>
+    </div>
+    <div class="sess-preview" id="sessPreview"></div>
+    <div class="dlg-foot"><span class="sess-foot-note">Si el fin es menor que el inicio, cruza medianoche. Pulsa Guardar para aplicar.</span><div class="sess-actions"><button class="ghost-btn" id="sessReset" type="button">Restablecer</button><button class="primary-btn" id="sessSave" type="button"><svg class="ico"><use href="#i-check"/></svg>Guardar</button></div></div>
+  </div>
+</div>
+
+<!-- ============ replay setup ============ -->
+<div class="modal center" id="replayModal" hidden>
+  <div class="dialog small">
+    <div class="dlg-head"><div><b>Market Replay</b><span>Vuelve atrás y reproduce vela por vela</span></div><button class="icon-btn" id="replayClose"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="replay-help">Elige una fecha y hora en Nueva York. Cargaremos 500 velas de contexto y podrás avanzar o retroceder.</div>
+    <div class="field"><label>Fecha y hora (NY)</label><input id="replayDate" type="datetime-local" step="300"></div>
+    <div class="replay-quick" id="replayQuick">
+      <button data-quick="ny">Última sesión NY</button>
+      <button data-quick="london">Última Londres</button>
+      <button data-quick="today">Hoy 08:00</button>
+      <button data-quick="week">Hace 7 días</button>
+    </div>
+    <div class="dlg-foot"><span id="replayNote">—</span><button class="primary-btn" id="replayLoad"><svg class="ico"><use href="#i-play"/></svg>Cargar replay</button></div>
+  </div>
+</div>
+
+<div class="modal center" id="helpModal" hidden>
+  <div class="dialog small">
+    <div class="dlg-head"><div><b>Atajos y ayuda</b><span>Todo se guarda en local</span></div><button class="icon-btn" id="helpClose"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="shortcut-list">
+      <div><kbd>V</kbd><span>Puntero</span></div><div><kbd>L</kbd><span>Línea de tendencia</span></div><div><kbd>H</kbd><span>Línea horizontal</span></div>
+      <div><kbd>R</kbd><span>Replay</span></div><div><kbd>I</kbd><span>Indicadores</span></div><div><kbd>A</kbd><span>Analista</span></div>
+      <div><kbd>M</kbd><span>Imán (snap a OHLC)</span></div><div><kbd>Esc</kbd><span>Cerrar / cancelar</span></div><div><kbd>Ctrl+Z</kbd><span>Deshacer dibujo</span></div>
+    </div>
+    <div class="dlg-foot"><span>Datos: HistData 2009–2025 + MT5 en vivo.</span></div>
+  </div>
+</div>
+
+<div class="modal center" id="importModal" hidden>
+  <div class="dialog small">
+    <div class="dlg-head"><div><b>Importar dibujos</b><span>Pega el JSON exportado</span></div><button class="icon-btn" id="importClose"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <textarea id="importText" class="import-text" placeholder='[{"type":"trendline",...}]'></textarea>
+    <div class="dlg-foot"><span>Se reemplazan los dibujos del 5m.</span><button class="primary-btn" id="importApply">Importar</button></div>
+  </div>
+</div>
+
+<!-- ============ cuenta: login / registro ============ -->
+<div class="modal center" id="authModal" hidden>
+  <div class="dialog auth-dlg" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-head">
+      <span class="auth-orb"><svg class="ico"><use href="#i-spark"/></svg></span>
+      <div class="auth-titles"><b id="authTitle">Entrar a OroDesk</b><span id="authSub">Análisis humanizado y créditos</span></div>
+      <button class="icon-btn" id="authClose" title="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+    <form class="auth-form" id="authForm" novalidate>
+      <label class="auth-field" id="authEmailField"><span>Email</span><input id="authEmail" type="email" autocomplete="email" placeholder="tu@correo.com" required></label>
+      <label class="auth-field" id="authPasswordField"><span id="authPasswordLabel">Contraseña</span><input id="authPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña" minlength="8" required></label>
+      <button type="button" class="auth-forgot" id="authForgot" hidden>¿Olvidaste tu contraseña?</button>
+      <div class="auth-error" id="authError" hidden></div>
+      <div class="auth-note" id="authNote" hidden></div>
+      <button class="auth-submit" id="authSubmit" type="submit">Entrar</button>
+    </form>
+    <div class="auth-switch"><span id="authSwitchText">¿Todavía no tienes cuenta?</span><button type="button" id="authSwitch">Crear cuenta</button></div>
+    <div class="auth-foot">Entra para abrir el escritorio. Sin sesión no se carga el gráfico ni se puede operar.</div>
+  </div>
+</div>
+
+<!-- ============ banner de créditos agotados ============ -->
+<div class="credits-banner" id="creditsBanner" hidden>
+  <span class="cb-ico"><svg class="ico"><use href="#i-lock"/></svg></span>
+  <div class="cb-text">Te quedaste sin créditos de análisis Pro. Recarga mañana o pásate a Pro.</div>
+  <a class="cb-btn" id="creditsPlansBtn" href="/#planes">Ver planes</a>
+  <button class="cb-close" id="creditsBannerClose" title="Cerrar"><svg class="ico"><use href="#i-close"/></svg></button>
+</div>
+
+<div id="toasts" class="toasts"></div>
+<div id="tooltip" class="tooltip" hidden></div>
+
+<script src="/vendor/lightweight-charts.js"></script>
+<script type="module" src="/js/app.js?v=20261217-29"></script>
+</body>
+</html>

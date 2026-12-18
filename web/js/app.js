@@ -2,7 +2,7 @@ import {
   getJSON, fmtPrice, fmtSigned, fmtPct, fmtCompact, nyTime, nyDateTime, nyDate,
   nyInputNow, nyLocalToEpoch, chartCrosshair, loadLS, saveLS, clamp, LiveFeed, nyParts, timeAgo, setPriceDigits
 } from "./api.js?v=20261217-29";
-import { ChartView, FIB_LEVELS } from "./chart.js?v=20261217-29";
+import { ChartView, FIB_LEVELS } from "./chart.js?v=20261217-31";
 import { CATALOG, catFor, defaultsFor, indicatorLabel, colorFor } from "./indicators.js?v=20261217-29";
 import {
   DEFAULT_VSESSIONS, normalizeVSessions, loadVSessions, saveVSessions, currentVisualPhase, nextVisualPhase,
