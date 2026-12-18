@@ -408,7 +408,7 @@ def _smtp_config() -> dict | None:
 
 
 def _send_reset_email(to_email: str, link: str) -> bool:
-    """Envía el enlace al correo del usuario. True si el servidor SMTP lo acepta."""
+    """Envía el enlace al correo del usuario. True si el servidor SMTP lo aceptó."""
     cfg = _smtp_config()
     if not cfg:
         return False
