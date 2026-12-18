@@ -130,6 +130,23 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
         }
 
     d = df.tail(max_bars).copy()
+    # Velas con NaN en OHLC (pkl sucio, huecos del proveedor) rompen las
+    # comparaciones silenciosamente y pueden emitir zonas con top/bottom None.
+    d = d.dropna(subset=["open", "high", "low", "close"])
+    if len(d) < 30:
+        return {
+            "bias": "neutral",
+            "trend": 0,
+            "summary": "Sin datos suficientes para leer estructura.",
+            "events": [],
+            "swings": [],
+            "orderBlocks": [],
+            "fvgs": [],
+            "fvgs_open": [],
+            "liquidity": [],
+            "premiumDiscount": None,
+            "atr": None,
+        }
     t = (d.index.astype("int64") // 10**6).to_numpy(dtype=np.int64)
     o = d["open"].to_numpy(dtype=float)
     h = d["high"].to_numpy(dtype=float)

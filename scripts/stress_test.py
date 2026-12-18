@@ -74,6 +74,11 @@ check("df vacio", lambda: compute_smc(pd.DataFrame(columns=["open", "high", "low
 df_nan = mk_df(300)
 df_nan.iloc[150, df_nan.columns.get_loc("high")] = np.nan
 check("NaN en high", lambda: compute_smc(df_nan))
+df_nan2 = mk_df(400)
+for i in (100, 150, 200, 250, 300):
+    df_nan2.iloc[i, df_nan2.columns.get_loc("high")] = np.nan
+    df_nan2.iloc[i, df_nan2.columns.get_loc("low")] = np.nan
+check("NaN multiple en OHLC", lambda: compute_smc(df_nan2))
 
 # gap gigante (finde)
 df_gap = mk_df(300)
