@@ -1,14 +1,14 @@
 import {
   getJSON, fmtPrice, fmtSigned, fmtPct, fmtCompact, nyTime, nyDateTime, nyDate,
   nyInputNow, nyLocalToEpoch, chartCrosshair, loadLS, saveLS, clamp, LiveFeed, nyParts, timeAgo, setPriceDigits
-} from "./api.js?v=20261217-29";
-import { ChartView, FIB_LEVELS } from "./chart.js?v=20261217-32";
-import { CATALOG, catFor, defaultsFor, indicatorLabel, colorFor } from "./indicators.js?v=20261217-29";
+} from "./api.js?v=20261218-40";
+import { ChartView, FIB_LEVELS } from "./chart.js?v=20261218-40";
+import { CATALOG, catFor, defaultsFor, indicatorLabel, colorFor } from "./indicators.js?v=20261218-40";
 import {
   DEFAULT_VSESSIONS, normalizeVSessions, loadVSessions, saveVSessions, currentVisualPhase, nextVisualPhase,
   overlapWindows, describeNyClock, scheduleSummary, rgbCss, rgbaCss
-} from "./vsessions.js?v=20261217-29";
-import { initAuth, fetchContext, onAuthChange, askAnalystRemote, creditsLeft } from "./auth.js?v=20261217-32";
+} from "./vsessions.js?v=20261218-40";
+import { initAuth, fetchContext, onAuthChange, askAnalystRemote, creditsLeft } from "./auth.js?v=20261218-40";
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -953,9 +953,61 @@ function addObDrawing() {
    de posición, SOLO cuando el usuario lo pide. Queda fija en el gráfico (no se
    mueve con el precio). Cada plan nuevo REEMPLAZA al anterior: nunca se acumulan. */
 function addScenarioDrawing() {
+  /* Mapa del analista en el gráfico (tag "scenario"; cada pedido reemplaza al anterior).
+     - Plan operable (zona + setup validado): la zona y la entrada/stop/objetivo.
+     - Si no hay setup validado: solo las áreas que vigila, SIN entrada ni stop. */
   const a = state.context?.analyst;
-  if (!a || a.entry == null || a.invalid == null || a.target == null)
-    return toast("El analista no tiene plan con entrada/stop ahora mismo.", "red");
+  const smc = state.context?.smc || {};
+  const last = state.candles[state.candles.length - 1];
+  if (!a || !last) { toast("El analista aún está cargando.", "info"); return { kind: "none" }; }
+  const sec = TF_SECONDS[state.tf] || 300;
+  const t0 = last.time, px = last.close;
+  const items = [];
+  const zone = (z, color, label) => {
+    items.push({ type: "rect", color, points: [{ time: t0 - sec * 40, price: z.top }, { time: t0 + sec * 30, price: z.bottom }] });
+    items.push({ type: "text", color, text: label, points: [{ time: t0 - sec * 38, price: z.top }] });
+  };
+  const long = a.direction === "long";
+  const az = a.zone && a.zone.top != null ? a.zone : null;
+  const operable = !!(az && a.setup?.validado && a.entry != null && a.invalid != null && a.target != null);
+  let kind = "none", info = "";
+  if (operable) {
+    kind = "plan";
+    const col = long ? "#0c9b62" : "#e5484d";
+    zone(az, col, `${long ? "Compra" : "Venta"} · ${az.type === "order_block" ? "OB" : "FVG"} · ${a.setup.name}`);
+    items.push({ type: "position", color: col, projection: 20, lots: 0.1,
+      points: [{ time: t0, price: a.entry }, { time: t0, price: a.invalid }, { time: t0, price: a.target }] });
+    info = `${fmtPrice(az.bottom)}–${fmtPrice(az.top)}`;
+  } else {
+    const seen = new Set(), cands = [];
+    const add = (z, ob) => {
+      if (!z || z.top == null || z.bottom == null || String(z.status || "").toLowerCase() === "mitigada") return;
+      const k = `${z.top}|${z.bottom}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      const mid = (z.top + z.bottom) / 2;
+      if (Math.abs(mid - px) / px > 0.02) return;
+      cands.push({ ...z, ob, mid });
+    };
+    if (az) add({ ...az, dir: az.dir }, az.type === "order_block");
+    for (const z of smc.orderBlocks || []) add(z, true);
+    for (const z of smc.fvgs || []) add(z, false);
+    const near = (list) => list.sort((x, y) => Math.abs(x.mid - px) - Math.abs(y.mid - px))[0];
+    const buy = near(cands.filter((z) => z.dir === "bull" && z.mid <= px + 1e-9));
+    const sell = near(cands.filter((z) => z.dir === "bear" && z.mid >= px - 1e-9));
+    for (const z of [buy, sell]) {
+      if (!z) continue;
+      zone(z, z.dir === "bull" ? "#0c9b62" : "#e5484d", `Vigilo ${z.dir === "bull" ? "compra" : "venta"} · ${z.ob ? "OB" : "FVG"} · aún sin entrada`);
+      info += `${info ? " y " : ""}${z.dir === "bull" ? "compra" : "venta"} ${fmtPrice(z.bottom)}–${fmtPrice(z.top)}`;
+    }
+    const up = a.liquidity?.above?.[0], dn = a.liquidity?.below?.[0];
+    for (const l of [up, dn]) if (l?.price != null) items.push({ type: "horizontal", color: "#d9890c", points: [{ time: t0, price: +l.price }] });
+    if (buy || sell) kind = "watch";
+  }
+  if (kind === "none") {
+    toast("No veo zonas cerca del precio para marcar ahora.", "info");
+    return { kind };
+  }
   if (state.layers.drawings === false) {
     state.layers.drawings = true;
     saveLS("orodesk.layers", state.layers);
@@ -963,27 +1015,16 @@ function addScenarioDrawing() {
     renderLayersChecks();
   }
   const d = view.drawings;
-  const t0 = state.candles[state.candles.length - 1]?.time || Math.floor(Date.now() / 1000);
-  const removed = d.items.filter((x) => x.tag === "scenario").length;
   d.snapshot();
   d.items = d.items.filter((x) => x.tag !== "scenario");
-  d.items.push({
-    id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-    type: "position",
-    tag: "scenario",
-    color: a.direction === "short" ? "#e5484d" : "#0c9b62",
-    projection: 20,
-    lots: 0.1,
-    points: [
-      { time: t0, price: a.entry },
-      { time: t0, price: a.invalid },
-      { time: t0, price: a.target },
-    ],
-  });
+  for (const it of items) d.items.push({ id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tag: "scenario", ...it });
   d.emit();
   d.view.draw();
   state.drawings = d.items;
-  toast(`Plan marcado: entrada ${fmtPrice(a.entry)} · SL ${fmtPrice(a.invalid)} · TP ${fmtPrice(a.target)}${a.rr != null ? ` · ${fmtPrice(a.rr, 2)}R` : ""}${removed ? " (el anterior se quitó)" : ""}`, "green");
+  toast(kind === "plan"
+    ? `Plan marcado: zona ${info} · entrada ${fmtPrice(a.entry)} · SL ${fmtPrice(a.invalid)} · TP ${fmtPrice(a.target)}`
+    : `Zonas vigiladas marcadas: ${info}. Sin entrada todavía.`, kind === "plan" ? "green" : "info");
+  return { kind, info };
 }
 
 function clearScenarioDrawing() {
@@ -1401,7 +1442,7 @@ function renderAnalyst() {
     ${planCardHtml(a)}
     <div class="ap-tabs">${tabs.map(([k, lab]) => `<button data-atab="${k}" class="${state.analystTab === k ? "on" : ""}">${lab}</button>`).join("")}</div>
     ${tab}
-    ${state.analystChat.length ? `<div class="ap-chatlog">${state.analystChat.map((m) => `<div class="${m.role === "user" ? "ap-msg-user" : "ap-msg-bot"}">${esc(m.text)}</div>`).join("")}</div>` : ""}
+    ${state.analystChat.length ? `<div class="ap-chatlog">${state.analystChat.map((m) => `<div class="${m.role === "user" ? "ap-msg-user" : "ap-msg-bot"}">${esc(m.text)}${m.role !== "user" && m.src ? `<span class="ap-src">${m.src === "ia" ? "Analista IA" : "Respuesta del motor (sin IA)"}</span>` : ""}</div>`).join("")}</div>` : ""}
   `;
   if (state.analystChat.length) body.scrollTop = body.scrollHeight;
 }
@@ -1427,7 +1468,7 @@ async function askAnalyst(q) {
   const i = state.analystChat.findIndex((m) => m.pending);
   if (i >= 0) state.analystChat.splice(i, 1);
   if (res.ok && res.data?.ok && res.data.answer) {
-    state.analystChat.push({ role: "bot", text: res.data.answer });
+    state.analystChat.push({ role: "bot", text: res.data.answer, src: "ia" });
     state.analystChat = state.analystChat.slice(-12);
     renderAnalyst();
   } else if (res.status === 402) {
@@ -1453,13 +1494,13 @@ function askAnalystLocal(q, skipUser = false) {
       answer = `Con ${fmtPrice(state.account.capital, 2)} $ y ${state.account.risk}% de riesgo, el stop de ${a.risk != null ? fmtPrice(a.risk) : "la zona"} deja ${a.risk ? fmtPrice(lotsFor(a.risk), 2) : "—"} lotes. Si toca el stop pierdes ${fmtPrice(riesgoUsd)} $${a.rr != null ? ` y si llega al objetivo ganas ${fmtPrice(riesgoUsd * (+a.rr || 0))} $` : ""}. Revisa el tick value del bróker antes de entrar.`;
     } else if (/m[aá]rcame|m[aá]rcar|m[aá]rcalo|m[aá]rcala|m[aá]rqueme|dib[uú]jame|dibujar|plasma|p[ií]ntame|ponme/.test(l)) {
       state.analystTab = "marcar";
-      if (a.entry != null && a.invalid != null && a.target != null) {
-        addScenarioDrawing();
-        focusAround((state.candles[state.candles.length - 1]?.time || Math.floor(Date.now() / 1000)) - 3600 * 2);
-        answer = "Listo: te marqué el plan fijo en el gráfico (entrada, stop y objetivo). No se mueve solo; si el plan cambia y quieres el nuevo, pídemelo otra vez o pulsa «Quitar plan marcado».";
-      } else {
-        answer = "Ahora mismo no hay un plan con entrada/stop/objetivo que marcar, así que el gráfico sigue limpio. Cuando el analista proponga una zona operable te lo puedo dibujar.";
-      }
+      const r = addScenarioDrawing();
+      if (r.kind !== "none") focusAround((state.candles[state.candles.length - 1]?.time || Math.floor(Date.now() / 1000)) - 3600 * 2);
+      answer = r.kind === "plan"
+        ? `Listo, te marqué en el gráfico la zona de entrada (${r.info}) con la entrada, el stop y el objetivo. Es el único setup que doy por operable ahora mismo. No se mueve solo: pídemelo otra vez si cambia.`
+        : r.kind === "watch"
+          ? `Ahora mismo NO hay una entrada validada, así que no te puse entrada ni stop. Te marqué las áreas que estoy vigilando: ${r.info}. Si el precio llega y se confirma, te aviso con el plan completo.`
+          : "No veo zonas cerca del precio para marcar y tampoco hay entrada. El gráfico sigue limpio; cuando se forme una zona te la dibujo.";
     } else if (/alerta|avís|avis/.test(l)) {
       state.analystTab = "alertas";
       answer = `Puedo avisarte en ${a.entry != null ? fmtPrice(a.entry) : "la entrada"}, ${a.target != null ? fmtPrice(a.target) : "el objetivo"} y ${a.invalid != null ? fmtPrice(a.invalid) : "la invalida"}. Usa los botones de la pestaña Alertas.`;
@@ -1497,7 +1538,7 @@ function askAnalystLocal(q, skipUser = false) {
       answer = `${a.headline}\n\n${a.narrative}\n\nPuedes preguntarme por lotes, historial del setup, sesiones, la caja NY, el fractal o pedirme que marque el plan.`;
     }
   }
-  state.analystChat.push({ role: "bot", text: answer });
+  state.analystChat.push({ role: "bot", text: answer, src: "motor" });
   if (state.analystChat.length > 12) state.analystChat = state.analystChat.slice(-12);
   renderAnalyst();
 }

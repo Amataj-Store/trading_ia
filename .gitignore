@@ -18,3 +18,8 @@ __pycache__/
 *.db
 data/
 __pycache__/
+
+.env
+*.db
+data/
+__pycache__/

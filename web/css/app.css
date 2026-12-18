@@ -540,6 +540,7 @@ kbd{font:11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;background:#f2eef
 .ap-chatlog{margin-top:10px;padding-top:2px;border-top:1px solid rgba(255,255,255,.07)}
 .ap-msg-user{margin:8px 0;padding:10px 12px;border-radius:10px;background:rgba(34,211,238,.09);border:1px solid rgba(34,211,238,.18);color:#d4f7fc;font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .ap-msg-bot{margin:8px 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.085);color:#c4d2e3;font-size:13px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.ap-msg-bot .ap-src{display:block;margin-top:6px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:rgba(148,163,184,.75);font-weight:600}
 
 /* ============ dialogs ============ */
 .modal.center{align-items:center;justify-content:center;padding:18px}

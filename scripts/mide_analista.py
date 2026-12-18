@@ -173,6 +173,7 @@ def main():
             "r": r,
             "res": res,
             "hold": hold,
+            "ts": int(ts[i]),
             "hora": pd.Timestamp(ts[i], unit="s", tz="UTC").tz_convert("America/New_York").hour,
         })
         busy_until = i + hold + 1
@@ -217,6 +218,20 @@ def main():
     if len(t_f):
         print(f"\n=== SOLO LOS QUE CUMPLÍAN FILTROS ({len(t_f)} trades) ===")
         print(tabla(t_f, "setup").to_string(index=False))
+    t["trim"] = pd.to_datetime(t["ts"], unit="s", utc=True).dt.tz_localize(None).dt.to_period("Q").astype(str)
+    print("\n=== ESTABILIDAD POR TRIMESTRE (R medio y % ganadas; n entre paréntesis) ===")
+    print("Un setup fiable gana en todos los trimestres; si solo gana en uno, fue una racha.")
+    est = t.groupby(["setup", "trim"]).agg(n=("r", "size"), win=("res", lambda x: (x == "ganada").mean() * 100), r=("r", "mean")).reset_index()
+    for nombre, sub in est.groupby("setup"):
+        if sub["n"].sum() < 20:
+            continue
+        celdas = "  ".join(f"{row.trim}: {row.r:+.2f}R {row.win:.0f}% ({row.n})" for row in sub.itertuples())
+        neg = int((sub["r"] <= 0).sum())
+        print(f"{nombre}\n   {celdas}\n   → {'ESTABLE' if neg == 0 else f'FRÁGIL: {neg} trimestre(s) sin ventaja'}")
+    mitad = t["ts"].median()
+    print("\n=== PRIMERA vs SEGUNDA MITAD (lo aprendido en una mitad, ¿funciona en la otra?) ===")
+    for lab, sub in (("1ª mitad", t[t["ts"] <= mitad]), ("2ª mitad", t[t["ts"] > mitad])):
+        print(f"{lab}: {len(sub)} trades | ganadas {(sub['res'] == 'ganada').mean() * 100:.1f}% | R medio {sub['r'].mean():+.3f}")
     print("\nGlobal: {} trades | ganadas {}% | R medio {} | sin filtro HTF, spread fijo {}, criterio pesimista".format(
         len(t), round((t["res"] == "ganada").mean() * 100, 1), round(t["r"].mean(), 3), SPREAD))
 

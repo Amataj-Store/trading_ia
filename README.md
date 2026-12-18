@@ -44,10 +44,10 @@ Requisitos: Python 3.12 con `fastapi`, `uvicorn`, `pandas`, `numpy`, `MetaTrader
 - Velas, barras o línea, VWAP, EMA 9 (por defecto), watermark y eje de precios. Sin volumen.
 - Capas ON/OFF: sesiones, SMC (OB, BOS/CHoCH, swings HH/LH/HL/LL, liquidez EQH/EQL y barridos), FVG, niveles, caja NY, fractal y dibujos. Por defecto el gráfico va limpio: solo EMA 9 + VWAP, con las sesiones visuales activas.
 - Capas independientes entre sí: activar FVG pinta los huecos aunque SMC esté apagado (rectángulo con borde punteado y etiqueta `FVG+`/`FVG-`), y SMC pinta sus propios elementos. Fractales, SMC, caja y niveles se dibujan en el overlay con `xForTimeAny` (sin depender de que el instante coincida con una vela cargada), así se ven también en 15m, 1h, etc. La caja NY prolonga sus máximos/mínimos hasta el borde derecho con línea discreta y etiqueta `CAJA NY` para seguir viéndose en rangos largos.
-- Sesiones visuales configurables en hora NY: Asia 20:00–03:00, Londres 02:00–08:00, NY pre 07:00–09:30 y NY apertura 09:30–16:00. Los solapes (Asia + Londres, Londres + NY pre) se calculan solos; franjas con degradado suave sin bordes y etiquetas abajo en filas, abreviadas para que quepan todas (ASIA, LDN, NY, LDN+NY…); en franjas estrechas la píldora muestra solo el nombre. Las sesiones inactivas se pintan en grises (con un toque de su color) y solo la franja activa va en color, con su etiqueta resaltada y una bombillita verde.
+- Sesiones visuales configurables en hora NY: Asia 20:00–03:00, Londres 02:00–08:00, NY pre 07:00–09:30 y NY apertura 09:30–16:00. Los solapes (Asia + Londres, Londres + NY pre) se calculan solos; franjas con degradado suave sin bordes. Las sesiones inactivas se pintan en grises (con un toque de su color) y solo la franja activa va en color.
 - Botón «Colores y horarios de sesiones» en Capas: permite cambiar nombre, color, inicio y fin de cada sesión, activar/desactivar solapes, ver la vista previa y restablecer. Se guarda en `localStorage` y los horarios NY se ajustan solos al horario de verano.
 - Caja NY 09:15–09:29 y niveles de sesión/día.
-- FVG y OBs se dibujan desde la vela que los genera hasta el borde derecho del chart (no se ocultan a los 56 px).
+- FVG y OBs se dibujan desde la vela que los genera hasta el borde derecho del chart; los FVG solo muestran el tramo que sigue abierto.
 - Contador de segundos de la vela actual (elemento DOM, formato `mm:ss`, rojo cuando quedan ≤ 10 s).
 - Chip de sesión en la barra superior (Asia, Asia + Londres, Londres, Londres + NY pre, NY pre, NY apertura; color y horario configurables, actualizado cada segundo). Con sesión activa muestra el nombre en el color de la sesión y una bombillita verde pulsante; fuera de sesión queda gris indicando la próxima.
 - Rangos 1D, 5D, 1M, 3M, 6M, YTD y Todo. Si la temporalidad no alcanza, se sube automáticamente y se avisa.
@@ -116,7 +116,7 @@ Motor de reglas transparente (no es un LLM, no ejecuta órdenes):
 - Plan `admin`: créditos ilimitados (no se descuentan ni registran) y sin rate limit. Se crea o promueve con:
   `python scripts/crea_admin.py admin@orodesk.local MiClave123`
 - Usuario Master/admin actual: `admin@orodesk.local` (plan `admin`, creado con `scripts/crea_admin.py`; la clave se entrega aparte). `yoncir@gmail.com` sigue en plan `free`.
-- Ojo: el panel consulta `/api/context` cada 30 s, así que con la sesión abierta se gasta ~1 crédito por consulta (2/min). Los 20 free se van en ~10 min con la app abierta.
+- Ojo: la lectura del motor (sesgo, zonas, plan) se actualiza sola cada 30 s y es gratis. Solo se cobra 1 crédito cuando el usuario pregunta al analista en el chat.
 
 ### Replay
 - Contexto histórico real: `/api/replay/context` recalcula quote, SMC, sesiones, niveles, caja, fractal y analista solo con datos hasta el instante del replay.

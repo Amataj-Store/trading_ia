@@ -1,6 +1,7 @@
 // Cuenta OroDesk: login/registro, JWT en localStorage, créditos y cabecera.
-// El backend cobra 1 crédito por análisis humanizado y devuelve X-Credits en
-// cada respuesta, así el contador se actualiza al instante (sin esperar /me).
+// La lectura automática (contexto con el motor) es gratis; solo se cobra
+// 1 crédito por respuesta de chat con el analista. X-Credits llega en cada
+// respuesta, así el contador se actualiza al instante (sin esperar /me).
 
 const TOKEN_KEY = "orodesk.token";
 const $ = (id) => document.getElementById(id);
@@ -340,19 +341,16 @@ function logout() {
   notify({ type: "logout" });
 }
 
-/* ------------------------------------------------------------------ contexto human=1 */
+/* ------------------------------------------------------------------ contexto */
 
-function withHuman(url) {
-  return url + (url.includes("?") ? "&" : "?") + "human=1";
-}
-
-// Pide /api/context (o /api/analyst) con human=1 si hay token. El backend exige
-// JWT en todas las rutas /api; si caduca, se cierra la sesión y se vuelve a la portada.
+// Pide /api/context (o /api/analyst). El backend exige JWT en todas las rutas
+// /api; si caduca, se cierra la sesión y se vuelve a la portada. La lectura
+// automática es gratis (sin human=1): solo el chat cobra.
 export async function fetchContext(path) {
   const had = !!tokenValue;
   let res;
   try {
-    res = await request(had ? withHuman(path) : path, { withAuth: had });
+    res = await request(path, { withAuth: had }) /* sin human=1: la lectura automática es gratis; la IA solo se cobra al preguntar */;
   } catch (e) {
     return { ok: false, status: 0, data: null, error: e, headers: null };
   }

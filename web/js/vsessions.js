@@ -4,7 +4,7 @@
  * cuando NY pase de UTC-5 (invierno) a UTC-4 (verano) las franjas se mueven
  * solas: el usuario sigue escribiendo "02:00" y son las 02:00 de NY.
  */
-import { nyParts, nyLocalToEpoch } from "./api.js?v=20261217-29";
+import { nyParts, nyLocalToEpoch } from "./api.js?v=20261218-40";
 
 export const VSESSIONS_LS = "orodesk.vsessions";
 export const VSESSIONS_VERSION = 1;

@@ -123,6 +123,7 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
             "swings": [],
             "orderBlocks": [],
             "fvgs": [],
+            "fvgs_open": [],
             "liquidity": [],
             "premiumDiscount": None,
             "atr": None,
@@ -262,6 +263,7 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
 
     # ---------- FVG ----------
     fvgs = []
+    fvgs_open = []  # sin mitigar, con el tramo que sigue abierto (lo que dibuja el gráfico)
     # Epsilon relativo al precio: 0.01 fijo solo servía para oro y anulaba
     # los FVG en forex (1 pip = 0,0001).
     eps = max(abs(float(c[-1])) * 1e-6, 1e-12)
@@ -278,6 +280,15 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
         if _f(top) <= _f(bottom):
             continue  # hueco menor que la precisión mostrada
         gap = top - bottom
+        if i + 1 < n and gap >= 0.1 * (atr_now or 0):
+            if direction == "bull":
+                rem_top, rem_bottom = min(top, float(l[i + 1:].min())), bottom
+            else:
+                rem_top, rem_bottom = top, max(bottom, float(h[i + 1:].max()))
+            if _f(rem_top) > _f(rem_bottom):
+                fvgs_open.append({"time": int(t[i - 1]), "dir": direction, "top": _f(rem_top), "bottom": _f(rem_bottom), "status": status})
+        elif i + 1 >= n and gap >= 0.1 * (atr_now or 0):
+            fvgs_open.append({"time": int(t[i - 1]), "dir": direction, "top": _f(top), "bottom": _f(bottom), "status": status})
         fvgs.append(
             {
                 "time": int(t[i - 1]),
@@ -290,6 +301,7 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
             }
         )
     fvgs = fvgs[-20:]
+    fvgs_open = fvgs_open[-60:]
 
     # ---------- liquidez / niveles iguales ----------
     # Tolerancia de "iguales": 15% del ATR con suelo relativo al precio.
@@ -423,6 +435,7 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
         "swings": swing_levels,
         "orderBlocks": blocks,
         "fvgs": fvgs,
+        "fvgs_open": fvgs_open,
         "sweeps": sweeps,
         "liquidity": liquidity,
         "premiumDiscount": pd_state,

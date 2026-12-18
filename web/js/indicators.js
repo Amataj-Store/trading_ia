@@ -1,5 +1,5 @@
 /* Catálogo e indicadores propios (sin copiar el código de YupaChart). */
-import { nyParts } from "./api.js?v=20261217-29";
+import { nyParts } from "./api.js?v=20261218-40";
 
 export const CATALOG = [
   {

@@ -1,7 +1,7 @@
 /* Gráfico principal: velas, EMA 9, VWAP, sesiones (Tokio/Londres/NY pre/NY apertura) y dibujos. El plan del analista solo se pinta si el usuario lo marca. */
-import { chartTick, chartCrosshair, fmtPrice, nyTime } from "./api.js?v=20261217-29";
-import { IndicatorEngine } from "./indicators.js?v=20261217-29";
-import { DEFAULT_VSESSIONS, buildVisualBands, maxSessionSeconds } from "./vsessions.js?v=20261217-29";
+import { chartTick, chartCrosshair, fmtPrice, nyTime } from "./api.js?v=20261218-40";
+import { IndicatorEngine } from "./indicators.js?v=20261218-40";
+import { DEFAULT_VSESSIONS, buildVisualBands, maxSessionSeconds } from "./vsessions.js?v=20261218-40";
 
 const COLORS = {
   up: "#0c9b62",
@@ -16,17 +16,6 @@ const COLORS = {
 
 // Las franjas de sesión se configuran en vsessions.js (color, nombre y horario NY).
 const CAJA_FILL = "rgba(246,196,69,.14)";
-const LABEL_ROWS_MAX = 4;
-const LABEL_GAP = 6;
-
-// Abreviaturas de sesiones para las etiquetas del gráfico (para que quepan
-// todas y no se vean apretadas). Los solapes se abrevian por partes: LDN+NY.
-const SHORT_BY_KEY = { asia: "ASIA", londres: "LDN", ny_pre: "NY pre", ny_am: "NY" };
-function shortBandLabel(b) {
-  const one = (k) => SHORT_BY_KEY[k] || (b.name && b.name.length <= 8 ? b.name : String(k || "?").slice(0, 6));
-  if (Array.isArray(b.parts) && b.parts.length > 1) return b.parts.map((k) => SHORT_BY_KEY[k] || k).join("+");
-  return one(b.key);
-}
 
 /* Niveles por defecto del Fibonacci (estilo TradingView, con paleta propia).
  * Cada figura guarda su propia copia (valor, visible y color) en `levels`. */
@@ -671,7 +660,7 @@ export class ChartView {
         showSmc ? smc.events || null : null,
         showSmc ? smc.swings || null : null,
         showSmc ? smc.liquidity || null : null,
-        showFvgs ? this._candleSig() : null
+        showFvgs ? smc?.fvgs_open || null : null
       ] : null;
       keys.smc = `${xview}|${yview}|s${showSmc ? 1 : 0}|f${showFvgs ? 1 : 0}|${JSON.stringify(data)}`;
     }
@@ -1007,7 +996,7 @@ export class ChartView {
     if (!showSmc && !showFvg) return;
     ctx.save();
     const zones = [];
-    if (showFvg) for (const z of this._fvgZones()) zones.push({ ...z, kind: "FVG" });
+    if (showFvg) for (const z of smc.fvgs_open || []) zones.push({ ...z, kind: "FVG" });
     if (showSmc) for (const z of smc.orderBlocks || []) zones.push({ ...z, kind: "OB" });
     // Etiquetas alineadas a la derecha y sin pisarse entre sí.
     const used = [];
@@ -1154,38 +1143,6 @@ export class ChartView {
       ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     ctx.restore();
-  }
-
-  // FVG calculados con las mismas velas del gráfico: hueco entre la vela 1 y la 3.
-  // Se acortan al rellenarse parcialmente y terminan en la vela que los cierra del todo.
-  _fvgZones() {
-    const cs = this.candles || [], sig = this._candleSig();
-    if (this._fvgCache?.sig === sig) return this._fvgCache.list;
-    const out = [], rng = [0];
-    for (let i = 0; i < cs.length; i++) rng.push(rng[i] + (cs[i].high - cs[i].low));
-    for (let i = 2; i < cs.length; i++) {
-      const a = cs[i - 2], c = cs[i];
-      const atr = (rng[i + 1] - rng[Math.max(0, i - 13)]) / Math.min(14, i + 1);
-      const min = Math.max(atr * 0.1, 1e-9);
-      let dir, top, bottom;
-      if (c.low - a.high > min) { dir = "bull"; top = c.low; bottom = a.high; }
-      else if (a.low - c.high > min) { dir = "bear"; top = a.low; bottom = c.high; }
-      else continue;
-      let end = null;
-      for (let j = i + 1; j < cs.length; j++) {
-        if (dir === "bull") {
-          if (cs[j].low <= bottom) { end = cs[j].time; break; }
-          if (cs[j].low < top) top = cs[j].low;
-        } else {
-          if (cs[j].high >= top) { end = cs[j].time; break; }
-          if (cs[j].high > bottom) bottom = cs[j].high;
-        }
-      }
-      out.push({ time: cs[i - 1].time, dir, top, bottom, end });
-    }
-    const list = out.filter((z) => z.end == null).slice(-60);
-    this._fvgCache = { sig, list };
-    return list;
   }
 
   _drawBox(ctx, box, plotW, plotH) {

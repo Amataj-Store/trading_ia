@@ -289,7 +289,7 @@ def get_context(tf: str = "5m", symbol: str = DEFAULT_SYMBOL):
         df = s.analysis_frame(tf, 1800)
         df5 = s.analysis_frame("5m", 22000)
         smc = compute_smc(df, swing=5, max_bars=1600)
-        smc["fvgs"] = _fvg_fresh_only(smc.get("fvgs") or [])
+        smc["fvgs"] = smc.get("fvgs") or []
         htf = htf_snapshot(df5)
         sessions = get_sessions(10, symbol)
         levels = get_levels(symbol)
@@ -686,20 +686,11 @@ def levels(symbol: str = DEFAULT_SYMBOL):
     return get_levels(symbol)
 
 
-def _fvg_fresh_only(fvgs: list[dict]) -> list[dict]:
-    """Solo muestra FVG frescas; las mitigadas o tocadas ya fueron tomadas y se ocultan."""
-    out = []
-    for z in fvgs or []:
-        if str(z.get("status", "fresca")).lower() == "fresca":
-            out.append(z)
-    return out
-
-
 @app.get("/api/smc")
 def smc(tf: str = "5m", swing: int = 5, limit: int = 1600, symbol: str = DEFAULT_SYMBOL):
     df = get_store(symbol).analysis_frame(tf, max(300, min(limit, 4000)))
     out = compute_smc(df, swing=max(2, min(swing, 20)), max_bars=min(limit, 4000))
-    out["fvgs"] = _fvg_fresh_only(out.get("fvgs") or [])
+    out["fvgs"] = out.get("fvgs") or []
     return {"symbol": symbol, "tf": tf, "swing": swing, **out}
 
 
@@ -832,7 +823,7 @@ def replay_context(tf: str = "5m", at: int | None = None, symbol: str = DEFAULT_
         if dfa.empty:
             dfa = df5
     smc = compute_smc(dfa, swing=5, max_bars=1600)
-    smc["fvgs"] = _fvg_fresh_only(smc.get("fvgs") or [])
+    smc["fvgs"] = smc.get("fvgs") or []
     htf = htf_snapshot(df5)
     cfg = s.config()
     quote = _replay_quote(df5, at, cfg)

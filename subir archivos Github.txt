@@ -1,0 +1,6 @@
+(echo.& echo .env& echo *.db& echo data/& echo __pycache__/)>> .gitignore
+git rm -r --cached --ignore-unmatch .env orodesk.db data "*.pyc"
+git add -A
+git status
+git commit -m "Portada y login en el frontend"
+git push
