@@ -27,7 +27,16 @@ UTC = ZoneInfo("UTC")
 # Los servidores MT5 de esta cuenta van en hora de Europa del Este (EET/EEST).
 SERVER_TZ = ZoneInfo("Europe/Kiev")
 DEFAULT_SYMBOL = "XAUUSD"
-PKL = Path(r"E:\Proyectos IA\trading\oro\backtest-fractal\xauusd_m5_histdata.pkl")
+# Histórico XAUUSD M5. La ruta por defecto es la del equipo de desarrollo
+# (Windows); en otro equipo/VPS se sobreescribe con la variable de entorno
+# ORODESK_HIST_PKL. Sin ese archivo, el sistema degrada a solo MT5 en vivo.
+import os as _os
+
+_HIST_PKL_ENV = _os.environ.get("ORODESK_HIST_PKL", "").strip()
+if _HIST_PKL_ENV:
+    PKL = Path(_HIST_PKL_ENV)
+else:
+    PKL = Path(r"E:\Proyectos IA\trading\oro\backtest-fractal\xauusd_m5_histdata.pkl")
 
 # Activos disponibles. Solo XAUUSD tiene histórico HistData (pkl).
 # El resto usa MT5 en vivo (últimos meses). Boom/Crash son de Deriv y BTC no
