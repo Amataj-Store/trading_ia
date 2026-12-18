@@ -1,0 +1,51 @@
+{
+  "Barrido + reversi\u00f3n": {
+    "n": 232,
+    "win": 70.7,
+    "r": 0.414,
+    "rr": 2.03,
+    "be": 33.0
+  },
+  "Retroceso a FVG (barrido en contra)": {
+    "n": 399,
+    "win": 71.2,
+    "r": 0.424,
+    "rr": 1.99,
+    "be": 33.4
+  },
+  "Retroceso a order block (barrido en contra)": {
+    "n": 67,
+    "win": 73.1,
+    "r": 0.463,
+    "rr": 1.71,
+    "be": 37.0
+  },
+  "Retroceso a order block": {
+    "n": 13,
+    "win": 69.2,
+    "r": 0.385,
+    "rr": 1.56,
+    "be": 39.0
+  },
+  "Retroceso a FVG": {
+    "n": 108,
+    "win": 65.7,
+    "r": 0.315,
+    "rr": 1.97,
+    "be": 32.1
+  },
+  "Retroceso a FVG + desplazamiento": {
+    "n": 10,
+    "win": 70.0,
+    "r": 0.4,
+    "rr": 1.76,
+    "be": 33.8
+  },
+  "Retroceso a order block + desplazamiento": {
+    "n": 1,
+    "win": 100.0,
+    "r": 1.0,
+    "rr": 1.34,
+    "be": 42.8
+  }
+}

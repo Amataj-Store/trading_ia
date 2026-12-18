@@ -1,0 +1,59 @@
+Ventana: 2025-12-23 → 2026-12-18 (69,568 velas M5, paso 8)
+  … 250 trades cerrados (paso 714)
+  … 500 trades cerrados (paso 1509)
+  … 750 trades cerrados (paso 2216)
+
+Evaluados 2434 instantes con sesión válida → 839 trades (17 entradas canceladas/expiradas)
+
+=== POR SETUP (todos los planes) ===
+                                      setup  trades  ganadas%  R_medio  RR_medio  WR_breakeven%  ventaja  hold_h veredicto
+           Retroceso a FVG + desplazamiento       6     100.0    1.000      1.84           35.2     64.8     1.3        SÍ
+   Retroceso a order block + desplazamiento       1     100.0    1.000      1.87           34.8     65.2     4.4        SÍ
+                            Retroceso a FVG      96      75.0    0.500      1.93           34.1     40.9     0.4        SÍ
+        Retroceso a FVG (barrido en contra)     388      69.3    0.387      1.95           33.9     35.5     0.4        SÍ
+                        Barrido + reversión     257      68.5    0.370      1.97           33.7     34.8     0.5        SÍ
+Retroceso a order block (barrido en contra)      70      65.7    0.314      1.71           36.8     28.9     0.5        SÍ
+                    Retroceso a order block      21      61.9    0.238      1.85           35.1     26.8     0.9        SÍ
+
+=== POR SESIÓN ===
+ sesion  trades  ganadas%  R_medio  RR_medio  WR_breakeven%  ventaja  hold_h veredicto
+londres     332      70.5    0.410      1.97           33.7     36.8     0.4        SÍ
+     ny     507      68.8    0.377      1.91           34.4     34.4     0.5        SÍ
+
+=== POR CONFIANZA ===
+bucket  trades  ganadas%  R_medio  RR_medio  WR_breakeven%  ventaja  hold_h veredicto
+   <55       4      75.0    0.500      1.18           45.8     29.2     0.2        SÍ
+ 55-64     298      70.1    0.403      1.79           35.8     34.3     0.5        SÍ
+   75+      26      69.2    0.385      2.04           32.9     36.4     0.8        SÍ
+ 65-74     511      69.1    0.382      2.02           33.2     35.9     0.5        SÍ
+
+=== SOLO LOS QUE CUMPLÍAN FILTROS (772 trades) ===
+                                      setup  trades  ganadas%  R_medio  RR_medio  WR_breakeven%  ventaja  hold_h veredicto
+                            Retroceso a FVG      96      75.0    0.500      1.93           34.1     40.9     0.4        SÍ
+        Retroceso a FVG (barrido en contra)     351      69.5    0.390      2.01           33.2     36.3     0.4        SÍ
+                        Barrido + reversión     257      68.5    0.370      1.97           33.7     34.8     0.5        SÍ
+Retroceso a order block (barrido en contra)      68      64.7    0.294      1.72           36.7     28.0     0.5        SÍ
+
+=== ESTABILIDAD POR TRIMESTRE (R medio y % ganadas; n entre paréntesis) ===
+Un setup fiable gana en todos los trimestres; si solo gana en uno, fue una racha.
+Barrido + reversión
+   2026Q1: +0.36R 68% (78)  2026Q2: +0.55R 77% (53)  2026Q3: +0.31R 66% (64)  2026Q4: +0.29R 65% (62)
+   → ESTABLE
+Retroceso a FVG
+   2025Q4: +0.00R 50% (2)  2026Q1: +0.65R 83% (23)  2026Q2: +0.60R 80% (15)  2026Q3: +0.53R 76% (34)  2026Q4: +0.27R 64% (22)
+   → FRÁGIL: 1 trimestre(s) sin ventaja
+Retroceso a FVG (barrido en contra)
+   2025Q4: +1.00R 100% (3)  2026Q1: +0.34R 67% (88)  2026Q2: +0.50R 75% (103)  2026Q3: +0.37R 68% (92)  2026Q4: +0.31R 66% (102)
+   → ESTABLE
+Retroceso a order block
+   2026Q1: -1.00R 0% (1)  2026Q2: +0.67R 83% (6)  2026Q3: -0.25R 38% (8)  2026Q4: +0.67R 83% (6)
+   → FRÁGIL: 2 trimestre(s) sin ventaja
+Retroceso a order block (barrido en contra)
+   2025Q4: +1.00R 100% (2)  2026Q1: +0.24R 62% (21)  2026Q2: +0.33R 67% (24)  2026Q3: +0.56R 78% (9)  2026Q4: +0.14R 57% (14)
+   → ESTABLE
+
+=== PRIMERA vs SEGUNDA MITAD (lo aprendido en una mitad, ¿funciona en la otra?) ===
+1ª mitad: 420 trades | ganadas 72.1% | R medio +0.443
+2ª mitad: 419 trades | ganadas 66.8% | R medio +0.337
+
+Global: 839 trades | ganadas 69.5% | R medio 0.39 | sin filtro HTF, spread variable por hora, criterio pesimista
