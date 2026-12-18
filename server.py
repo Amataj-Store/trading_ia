@@ -290,12 +290,20 @@ def get_context(tf: str = "5m", symbol: str = DEFAULT_SYMBOL):
         df5 = s.analysis_frame("5m", 22000)
         smc = compute_smc(df, swing=5, max_bars=1600)
         smc["fvgs"] = smc.get("fvgs") or []
+        # El analista solo ve FVG "fresca", igual que la medición que respalda el
+        # historial de setups (scripts/mide_analista.py filtra fvgs a fresca).
+        # Sin esto, una FVG "tocada" podía activar un setup «validado» que nunca
+        # se midió así y el plan se daba por probado sin serlo.
+        smc_analyst = {
+            **smc,
+            "fvgs": [z for z in (smc.get("fvgs") or []) if str(z.get("status", "")).lower() == "fresca"],
+        }
         htf = htf_snapshot(df5)
         sessions = get_sessions(10, symbol)
         levels = get_levels(symbol)
         fractal = detect_fractal(df5.tail(5000), fractal_len=3)
         box = ny_box(df5, days=12, fixed_sl=10.0 if symbol == "XAUUSD" else None)
-        analyst = build_analyst(smc, sessions, levels, quote, s.config(), tf, htf=htf)
+        analyst = build_analyst(smc_analyst, sessions, levels, quote, s.config(), tf, htf=htf)
         return {
             "ok": True,
             "symbol": symbol,
@@ -400,7 +408,7 @@ def _smtp_config() -> dict | None:
 
 
 def _send_reset_email(to_email: str, link: str) -> bool:
-    """Envía el enlace al correo del usuario. True si el servidor SMTP lo aceptó."""
+    """Envía el enlace al correo del usuario. True si el servidor SMTP lo acepta."""
     cfg = _smtp_config()
     if not cfg:
         return False
@@ -824,10 +832,17 @@ def replay_context(tf: str = "5m", at: int | None = None, symbol: str = DEFAULT_
             dfa = df5
     smc = compute_smc(dfa, swing=5, max_bars=1600)
     smc["fvgs"] = smc.get("fvgs") or []
+    # Igual que get_context: el analista solo opera FVG "fresca" (la medición
+    # de mide_analista.py filtra fvgs a fresca); la respuesta sigue mostrando
+    # todas las FVG para el gráfico.
+    smc_analyst = {
+        **smc,
+        "fvgs": [z for z in (smc.get("fvgs") or []) if str(z.get("status", "")).lower() == "fresca"],
+    }
     htf = htf_snapshot(df5)
     cfg = s.config()
     quote = _replay_quote(df5, at, cfg)
-    analyst = build_analyst(smc, sessions, levels, quote, cfg, tf, htf=htf)
+    analyst = build_analyst(smc_analyst, sessions, levels, quote, cfg, tf, htf=htf)
     return {
         "ok": True,
         "symbol": symbol,
