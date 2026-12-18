@@ -41,7 +41,6 @@ PKL = Path(r"E:\Proyectos IA\trading\oro\backtest-fractal\xauusd_m5_histdata.pkl
 WARMUP = 700      # velas de contexto para compute_smc
 MAX_WAIT = 24     # velas (2 h) para que se llene una entrada pendiente
 MAX_HOLD = 288    # velas (24 h) antes de cerrar por tiempo
-SPREAD = 0.14     # oro típico (14 puntos de 0.01)
 
 CONFIG = {"contract_size": 100.0, "tick_size": 0.01, "tick_value": 1.0, "point": 0.01,
           "spread_points": 14, "volume_min": 0.01, "volume_step": 0.01, "volume_max": 100.0}
@@ -63,6 +62,43 @@ def cargar() -> pd.DataFrame:
     except Exception:
         pass
     return df
+
+
+def spread_por_hora(ts_ny):
+    """Spread típico del oro (XAUUSD) en unidades de precio, según hora NY.
+
+    Valores conservadores (más altos que el promedio) para de-inflar el backtest.
+    El spread real varía por broker y condiciones de mercado; estos son puntos
+    de partida razonables para un retail típico.
+
+    Args:
+        ts_ny: pandas.Timestamp ya convertido a America/New_York.
+
+    Returns:
+        float: spread en unidades de precio (0.14 == 14 puntos de 0.01).
+    """
+    h = ts_ny.hour + ts_ny.minute / 60.0
+
+    # Rollover / madrugada: spread más ancho (liquidez baja)
+    if h >= 22.0 or h < 0.5:
+        return 0.50
+    # Asia
+    if h < 2.0:
+        return 0.18
+    # Londres pre-market
+    if h < 7.0:
+        return 0.16
+    # NY pre-open (07:00-09:30): volatilidad creciente
+    if h < 9.5:
+        return 0.25
+    # NY open (09:30-16:00): spread más ancho por volatilidad
+    if h < 16.0:
+        return 0.30
+    # NY close (16:00-20:00): liquidez decreciente
+    if h < 20.0:
+        return 0.25
+    # Pre-Asia (20:00-22:00)
+    return 0.20
 
 
 def sesion_fake(ts_epoch: int) -> dict | None:
@@ -144,9 +180,11 @@ def main():
             lv_cache = build_levels(w.tail(500), ses)
             nivel_lv = i // 12
         px = float(close[i])
-        quote = {"mid": px, "bid": px - SPREAD / 2, "ask": px + SPREAD / 2,
-                 "spread": SPREAD, "spread_points": 14, "time": int(ts[i]),
-                 "ny_time": pd.Timestamp(ts[i], unit="s", tz="UTC").strftime("%H:%M")}
+        ts_ny = pd.Timestamp(ts[i], unit="s", tz="UTC").tz_convert("America/New_York")
+        spread = spread_por_hora(ts_ny)
+        quote = {"mid": px, "bid": px - spread / 2, "ask": px + spread / 2,
+                 "spread": spread, "spread_points": 14, "time": int(ts[i]),
+                 "ny_time": ts_ny.strftime("%H:%M")}
         try:
             a = build_analyst(smc, ses, lv_cache, quote, CONFIG, "5m", htf={})
         except Exception:
@@ -232,8 +270,8 @@ def main():
     print("\n=== PRIMERA vs SEGUNDA MITAD (lo aprendido en una mitad, ¿funciona en la otra?) ===")
     for lab, sub in (("1ª mitad", t[t["ts"] <= mitad]), ("2ª mitad", t[t["ts"] > mitad])):
         print(f"{lab}: {len(sub)} trades | ganadas {(sub['res'] == 'ganada').mean() * 100:.1f}% | R medio {sub['r'].mean():+.3f}")
-    print("\nGlobal: {} trades | ganadas {}% | R medio {} | sin filtro HTF, spread fijo {}, criterio pesimista".format(
-        len(t), round((t["res"] == "ganada").mean() * 100, 1), round(t["r"].mean(), 3), SPREAD))
+    print("\nGlobal: {} trades | ganadas {}% | R medio {} | sin filtro HTF, spread variable por hora, criterio pesimista".format(
+        len(t), round((t["res"] == "ganada").mean() * 100, 1), round(t["r"].mean(), 3)))
 
 
 if __name__ == "__main__":
