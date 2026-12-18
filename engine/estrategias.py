@@ -14,16 +14,16 @@ casos no puede competir con un 74% con 241).
 from __future__ import annotations
 
 # nombre del setup -> historial medido (n, % ganadas, R medio, R:R medio, breakeven %)
-# Medición: scripts/mide_analista.py 12 8 (2025-12-21 → 2026-12-15, 802 trades).
+# Medición: scripts/mide_analista.py 12 8 (2025-12-23 → 2026-12-18, 819 trades).
 # Solo setups con zona OB/FVG (el plan sin zona se descartó por R ≈ 0).
 HISTORIAL: dict[str, dict] = {
-    "Barrido + reversión": {"n": 241, "win": 73.9, "r": 0.477, "rr": 1.93, "be": 34.1},
-    "Retroceso a FVG (barrido en contra)": {"n": 371, "win": 72.0, "r": 0.439, "rr": 2.04, "be": 32.9},
-    "Retroceso a order block (barrido en contra)": {"n": 65, "win": 69.2, "r": 0.385, "rr": 1.79, "be": 35.9},
-    "Retroceso a order block": {"n": 15, "win": 80.0, "r": 0.600, "rr": 1.85, "be": 35.1},
-    "Retroceso a FVG": {"n": 100, "win": 63.0, "r": 0.260, "rr": 2.04, "be": 32.9},
-    "Retroceso a FVG + desplazamiento": {"n": 8, "win": 75.0, "r": 0.500, "rr": 1.87, "be": 34.8},
-    "Retroceso a order block + desplazamiento": {"n": 2, "win": 100.0, "r": 1.000, "rr": 1.34, "be": 42.8},
+    "Barrido + reversión": {"n": 243, "win": 71.2, "r": 0.424, "rr": 1.91, "be": 34.3},
+    "Retroceso a FVG (barrido en contra)": {"n": 403, "win": 70.5, "r": 0.409, "rr": 1.99, "be": 33.4},
+    "Retroceso a order block (barrido en contra)": {"n": 63, "win": 69.8, "r": 0.397, "rr": 1.82, "be": 35.4},
+    "Retroceso a order block": {"n": 20, "win": 65.0, "r": 0.300, "rr": 1.90, "be": 34.5},
+    "Retroceso a FVG": {"n": 85, "win": 70.6, "r": 0.412, "rr": 1.98, "be": 33.5},
+    "Retroceso a FVG + desplazamiento": {"n": 4, "win": 100.0, "r": 1.000, "rr": 1.66, "be": 62.4},
+    "Retroceso a order block + desplazamiento": {"n": 1, "win": 100.0, "r": 1.000, "rr": 1.82, "be": 35.5},
 }
 
 # Criterio para dar un setup por seguro (operable):
