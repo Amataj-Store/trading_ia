@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import pandas as pd
 
-from engine.analyst import build_analyst
+from engine.analyst import MIN_FACTORES, build_analyst
 from engine.data import MarketData
 from engine.levels import build_levels
 from engine.smc import compute_smc
@@ -448,9 +448,10 @@ def main():
     print("\nGlobal: {} trades | ganadas {}% | R medio {} | {} | spread variable por hora, criterio pesimista".format(
         len(t), round((t["res"] == "ganada").mean() * 100, 1), round(t["r"].mean(), 3), htf_label))
     if len(t_f):
-        print("Global tradeable: {} trades | ganadas {}% | R medio {} | R total {:.2f}".format(
+        print("Global tradeable: {} trades | ganadas {}% | R medio {} | R total {:.2f} | confluencia >= {}/{} factores".format(
             len(t_f), round((t_f["res"] == "ganada").mean() * 100, 1),
-            round(t_f["r"].mean(), 3), round(float(t_f["r"].sum()), 2)))
+            round(t_f["r"].mean(), 3), round(float(t_f["r"].sum()), 2),
+            MIN_FACTORES, 8))
 
 
 if __name__ == "__main__":

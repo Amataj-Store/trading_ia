@@ -23,6 +23,23 @@ TF_SECONDS = {
     "1d": 86400,
 }
 
+# P1.2: lista cerrada de factores binarios de confluencia. `tradeable` exige al
+# menos MIN_FACTORES activos. Calibrado sobre el snapshot congelado (785 trades,
+# 625 tradeable base, HTF convención A): N=4 conserva 592 (94.7%), WR 69.09%
+# vs 68.48%, R medio 0.3824 vs 0.3702. Ver KNOWN_ISSUES.md punto 7.
+MIN_FACTORES = 4
+
+FACTORES_CONFLUENCIA = (
+    ("estructura_alineada", "Estructura alineada"),
+    ("ob_fresco", "OB fresco"),
+    ("fvg_abierto", "FVG abierto"),
+    ("liquidez_barrida", "Liquidez barrida"),
+    ("momentum_rsi", "Momentum RSI"),
+    ("atr_favorable", "ATR favorable"),
+    ("htf_a_favor", "HTF a favor"),
+    ("sesion_activa", "Sesión activa"),
+)
+
 
 def _r(x, nd=5):
     try:
@@ -63,6 +80,7 @@ def build_analyst(
     config: dict,
     tf: str = "5m",
     htf: dict | None = None,
+    min_factores: int | None = None,
 ):
     htf = htf or {}
     price = quote.get("mid") or quote.get("bid") or smc.get("price")
@@ -588,6 +606,77 @@ def build_analyst(
         warnings.append(f"Setup no operable: {setup_motivo}")
 
     # ---------------------------------------------------------- estado
+    # P1.2: factores binarios de confluencia (lista cerrada)
+    es_long = direction == "long"
+    dir_zona = "bull" if es_long else "bear"
+    minimo_factores = MIN_FACTORES if min_factores is None else int(min_factores)
+
+    def _cerca_de_precio(z: dict) -> bool:
+        try:
+            mid = (float(z["top"]) + float(z["bottom"])) / 2
+        except Exception:
+            return False
+        return abs(mid - price) <= 2.0 * atr
+
+    estructura_alineada = bool(
+        direction is not None
+        and (
+            (es_long and bias_txt == "alcista" and smc.get("structure") == "HH/HL")
+            or (not es_long and bias_txt == "bajista" and smc.get("structure") == "LH/LL")
+        )
+    )
+    ob_fresco = bool(
+        direction is not None
+        and any(
+            str(b.get("dir")) == dir_zona
+            and str(b.get("status")) == "fresca"
+            and _cerca_de_precio(b)
+            for b in (smc.get("orderBlocks") or [])
+        )
+    )
+    fvg_abierto = bool(
+        direction is not None
+        and any(
+            str(z.get("dir")) == dir_zona
+            and str(z.get("status")) != "mitigada"
+            and _cerca_de_precio(z)
+            for z in (smc.get("fvgs") or [])
+        )
+    )
+    liquidez_barrida = bool(
+        direction is not None
+        and sweep_fresh
+        and ((es_long and sweep_long) or (not es_long and sweep_short))
+    )
+    rsi_val = smc.get("rsi")
+    try:
+        rsi_num = float(rsi_val) if rsi_val is not None else None
+    except Exception:
+        rsi_num = None
+    momentum_rsi = bool(
+        rsi_num is not None
+        and ((es_long and rsi_num >= 55.0) or (not es_long and rsi_num <= 45.0))
+    )
+    atr_favorable = bool(atr > 0 and spread_ok and spread_ratio <= 0.06)
+    htf_a_favor = bool(htf_alignment == "a favor")
+    sesion_activa = bool(active and active.get("key") in ("londres", "ny"))
+
+    factores_activos = {
+        "estructura_alineada": estructura_alineada,
+        "ob_fresco": ob_fresco,
+        "fvg_abierto": fvg_abierto,
+        "liquidez_barrida": liquidez_barrida,
+        "momentum_rsi": momentum_rsi,
+        "atr_favorable": atr_favorable,
+        "htf_a_favor": htf_a_favor,
+        "sesion_activa": sesion_activa,
+    }
+    factores = [
+        {"key": k, "label": label, "active": bool(factores_activos.get(k))}
+        for k, label in FACTORES_CONFLUENCIA
+    ]
+    n_factores = sum(1 for f in factores if f["active"])
+
     dist_entry = abs(price - entry) if entry is not None else None
     tradeable = bool(
         validado
@@ -596,9 +685,24 @@ def build_analyst(
         and rr >= 1.0
         and dist_entry <= 2.2 * atr
         and conf >= 58
+        and n_factores >= minimo_factores
     )
     if conf < 58:
         warnings.append("Confluencia baja: mejor no operar")
+    if (
+        validado
+        and spread_ok
+        and rr is not None
+        and rr >= 1.0
+        and dist_entry is not None
+        and dist_entry <= 2.2 * atr
+        and conf >= 58
+        and n_factores < minimo_factores
+    ):
+        warnings.append(
+            f"Confluencia insuficiente: {n_factores} de {len(factores)} factores activos "
+            f"(mínimo {minimo_factores})"
+        )
     if inside and tradeable:
         state = "listo"
         headline = (
@@ -727,7 +831,13 @@ def build_analyst(
             "vote": vote,
             "items": htf_items,
         },
-        "confluence": {"score": conf, "items": conf_items},
+        "confluence": {
+            "score": conf,
+            "items": conf_items,
+            "factors": factores,
+            "count": n_factores,
+            "required": minimo_factores,
+        },
         "warnings": warnings,
         "spread": {"value": _r(spread), "points": spread_points, "ratio": _r(spread_ratio, 3), "ok": spread_ok},
         "liquidity": {"above": above[:4], "below": below[:4]},

@@ -36,6 +36,19 @@ def _ema(v, n):
     return s.ewm(span=n, adjust=False).mean().to_numpy()
 
 
+def _rsi(c, n: int = 14):
+    """RSI de Wilder (EWM causal), devuelve un array alineado con c."""
+    s = pd.Series(c, dtype=float)
+    d = s.diff()
+    up = d.clip(lower=0.0).ewm(alpha=1.0 / n, adjust=False, min_periods=n).mean()
+    down = (-d.clip(upper=0.0)).ewm(alpha=1.0 / n, adjust=False, min_periods=n).mean()
+    out = 100.0 - 100.0 / (1.0 + up / down.where(down > 0))
+    out = out.where(~((up == 0) & (down == 0)), 50.0)
+    out = out.where(down > 0, 100.0)
+    out = out.where((up > 0) | (down > 0), 50.0)
+    return out.fillna(50.0).to_numpy()
+
+
 def _find_pivots(h, l, swing):
     n = len(h)
     hi = np.zeros(n, dtype=bool)
@@ -127,6 +140,7 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
             "liquidity": [],
             "premiumDiscount": None,
             "atr": None,
+            "rsi": None,
         }
 
     d = df.tail(max_bars).copy()
@@ -140,6 +154,8 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
     atr_now = float(atr[-1]) if n else 0.0
     ema50 = _ema(c, 50)
     ema200 = _ema(c, 200)
+    rsi_vals = _rsi(c, 14)
+    rsi_now = float(rsi_vals[-1]) if n else 50.0
 
     hi_piv, lo_piv = _find_pivots(h, l, swing)
 
@@ -427,6 +443,7 @@ def compute_smc(df: pd.DataFrame, swing: int = 5, max_bars: int = 1500):
         "trend": trend,
         "structure": structure,
         "atr": _f(atr_now),
+        "rsi": _f(rsi_now, 2),
         "price": _f(price),
         "ema50": _f(ema50[-1]),
         "ema200": _f(ema200[-1]),

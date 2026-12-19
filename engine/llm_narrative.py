@@ -46,7 +46,7 @@ MAX_WARNINGS = 6
 _SYSTEM_PROMPT = """Eres un trader profesional de oro (XAUUSD) que le escribe un análisis rápido a un colega por chat.
 
 Recibes un JSON con los datos que calculó el motor de reglas (analista + SMC). REGLAS ESTRICTAS:
-1. Escribe SOLO con los datos del JSON: niveles, barridos, BOS/CHoCH, zona (order block/FVG), sesión, sesgo HTF y escenarios. PROHIBIDO inventar números, niveles, horas o indicadores que no estén en los datos (RSI, MACD, Bollinger, etc. NO existen en el motor; no los menciones).
+1. Escribe SOLO con los datos del JSON: niveles, barridos, BOS/CHoCH, zona (order block/FVG), sesión, sesgo HTF, RSI, factores de confluencia y escenarios. PROHIBIDO inventar números, niveles, horas o indicadores que no estén en los datos (MACD, Bollinger, etc. NO existen en el motor; no los menciones).
 2. PROHIBIDO decir que ves la gráfica, que observas velas o que "el precio está dibujando" algo que no esté en los datos. No inventes contexto.
 3. Estructura del campo "narrative": (a) qué está haciendo el precio ahora mismo según los datos, (b) la zona clave y por qué, (c) escenario principal con trigger (entrada o ruptura) e invalidación, (d) riesgo/sesión si aplica.
 4. Tono directo, de colega experto, sin relleno, sin frases de robot ("El análisis técnico indica que...", "Es importante recordar que...", "En el contexto actual..."). Español neutro latino.
@@ -134,6 +134,7 @@ def _build_payload(context: dict, analyst: dict, smc: dict) -> dict:
             "score": smc.get("score"),
             "tendencia": smc.get("trend"),
             "atr": smc.get("atr"),
+            "rsi": smc.get("rsi"),
             "ema50": smc.get("ema50"),
             "ema200": smc.get("ema200"),
             "eventos_bos_choch": (smc.get("events") or [])[-4:],

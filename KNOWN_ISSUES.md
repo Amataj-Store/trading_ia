@@ -115,6 +115,40 @@ Observación para P3:
 
 ---
 
+### 7. P1.2 — Scoring de confluencia con umbral mínimo de factores
+
+**Estado**: Implementado y calibrado sobre el snapshot congelado (2026-12-19)  
+**Decisión**: `tradeable` exige ahora al menos `MIN_FACTORES = 4` de los 8 factores binarios de la lista cerrada en `engine/analyst.py` (`FACTORES_CONFLUENCIA`), además de las condiciones base (setup validado, spread OK, R:R ≥ 1, extensión ≤ 2.2 ATR, confianza ≥ 58). No cambia entradas, stops, objetivos ni confianza; solo `tradeable`/`state`/avisos.
+
+Factores (definiciones):
+- `estructura_alineada`: bias fuerte ("alcista"/"bajista") y `structure` `HH/HL` (long) o `LH/LL` (short).
+- `ob_fresco`: OB en dirección con `status == "fresca"` a ≤ 2 ATR del precio.
+- `fvg_abierto`: FVG en dirección no mitigado a ≤ 2 ATR del precio.
+- `liquidez_barrida`: barrido fresco (≤ 4 h) en dirección de la señal.
+- `momentum_rsi`: `smc.rsi` (RSI14 de Wilder, causal, nuevo en `engine/smc.py`) ≥ 55 long / ≤ 45 short.
+- `atr_favorable`: `spread / atr ≤ 0.06` (volatilidad suficiente frente al spread).
+- `htf_a_favor`: alineación HTF "a favor".
+- `sesion_activa`: sesión Londres o NY activa (contexto; no restringe que el analista responda fuera de ventana).
+
+Calibración (A/B pareado sobre los mismos 785 trades, HTF convención A, `tradeable` base = 625; métrica actual `2·WR−1`):
+
+| Umbral N | Trades | WR | R medio | R total | 1ª mitad WR | 2ª mitad WR |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 (base) | 625 | 68.48% | 0.3702 | 231.39 | 68.90% | 68.01% |
+| 3 | 624 | 68.59% | 0.3724 | 232.39 | 68.90% | 68.24% |
+| **4 (elegido)** | **592** | **69.09%** | **0.3824** | **226.39** | 68.71% | 69.50% |
+| 5 | 466 | 68.88% | 0.3785 | 176.39 | 67.74% | 70.18% |
+| 6 | 197 | 69.04% | 0.3827 | 75.39 | 67.62% | 70.65% |
+| 7 | 25 | 80.00% | 0.6000 | 15.00 | 66.67% | 92.31% |
+
+- Criterio: conservar ≥ 90% de la muestra tradeable base y maximizar WR. N=4 conserva 592/625 (94.7%), elimina 33 trades con ~57.6% WR y sube WR +0.61 pp / R medio +0.0122; pierde 5.00 unidades de R total (métrica falsa, ver punto 1). N=5+ reduce mucho la muestra sin mejorar WR; N=7 es sobreajuste (n=25).
+- Caveat de estabilidad: la mejora de WR con N=4 es solo en la 2ª mitad (69.50% vs 68.01%); la 1ª mitad queda levemente peor (68.71% vs 68.90%). No es una mejora contundente; es un umbral conservador.
+- Asociación individual (solo `tradeable` base, n=625): `ob_fresco` 36 trades 80.56% WR; `liquidez_barrida` 206 / 71.84% vs 419 / 66.83% OFF; `momentum_rsi` 404 / 70.05% vs 221 / 65.61% OFF; `atr_favorable` 606 / 68.98% vs 19 / 52.63% OFF; `fvg_abierto` 581 / 68.67% vs 44 / 65.91% OFF; `htf_a_favor` 463 / 68.25% vs 162 / 69.14% OFF (neutro en tradeable); `estructura_alineada` 233 / 63.95% vs 392 / 71.17% OFF (asociación negativa, sorprendente); `sesion_activa` 100% en la ventana medida (el backtest solo muestrea Londres/NY).
+- Evidencia: `python scripts/mide_analista.py 12 8` → `Global tradeable: 592 trades | ganadas 69.1% | R medio 0.382 | R total 226.39 | confluencia >= 4/8 factores`; `python -m pytest tests -q` → 43 passed (`tests/test_p1_confluencia.py` cubre lista cerrada, conteo, umbral, sesión como contexto y RSI causal).
+- `HISTORIAL` no cambia (785): se calcula sobre todos los planes, y P1.2 solo afecta `tradeable`. Pendiente de re-evaluar con R:R real en P3 (punto 1).
+
+---
+
 ## Notas de proceso
 
 **Regla**: Un ítem solo es ✅ si el agente puede mostrar:
