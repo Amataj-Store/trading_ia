@@ -138,9 +138,10 @@ def test_sesion_no_es_factor_ni_bloquea_fuera_de_ventana():
     assert a["tradeable"] is True
 
 
-def test_min_factores_provisional_tras_retirar_sesion():
-    # P1.2.0: 7 factores, N=3 provisional (equivalente en backtest al 4/8 previo);
-    # P1.2.2 lo recalibra con R:R real. Ver KNOWN_ISSUES.md puntos 7-8.
+def test_min_factores_calibrado_con_rr_real():
+    # P1.2.2: 7 factores, N=3 recalibrado con R:R real sobre el snapshot congelado
+    # (592 trades, WR 69.09%, R medio 1.044 vs base 625 / 68.48% / 1.020).
+    # Ver KNOWN_ISSUES.md punto 7.
     assert MIN_FACTORES == 3
     assert len(FACTORES_CONFLUENCIA) == 7
 

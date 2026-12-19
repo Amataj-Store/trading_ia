@@ -24,12 +24,11 @@ TF_SECONDS = {
 }
 
 # P1.2: lista cerrada de factores binarios de confluencia. `tradeable` exige al
-# menos MIN_FACTORES activos. Calibrado sobre el snapshot congelado (785 trades
-# todos los planes, 625 tradeable base, HTF convención A): N=4 de 8 conservaba
-# 592 (94.7%), WR 69.09% vs 68.48%. P1.2.0 retira `sesion_activa` (regresión
-# blanda de P0) -> 7 factores y N=3 provisional, equivalente exacto en la ventana
-# medida al 4/8 anterior (la sesión siempre estaba activa en el backtest).
-# Pendiente recalibrar N con R:R real en P1.2.2. Ver KNOWN_ISSUES.md puntos 7-8.
+# menos MIN_FACTORES activos. Calibrado con R:R real sobre el snapshot congelado
+# (785 trades, HTF convención A, 625 tradeable base, 7 factores tras P1.2.0):
+# N=3 conserva 592 (94.7%), WR 69.09% y R medio 1.044 (base 68.48% / 1.020);
+# N=4 y N=5 empeoran (pierden trades con R medio ~1.04-1.07 y bajan el R total).
+# Ver KNOWN_ISSUES.md punto 7.
 MIN_FACTORES = 3
 
 FACTORES_CONFLUENCIA = (
