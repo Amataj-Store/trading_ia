@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import pandas as pd
 
-from engine.analyst import MIN_FACTORES, build_analyst
+from engine.analyst import FACTORES_CONFLUENCIA, MIN_FACTORES, build_analyst
 from engine.data import MarketData
 from engine.levels import build_levels
 from engine.smc import compute_smc
@@ -295,7 +295,9 @@ def resolver(high: np.ndarray, low: np.ndarray, close: np.ndarray, j0: int,
         if toca_stop:  # pesimista
             return ("perdida", -1.0, j - j0)
         if toca_obj:
-            return ("ganada", 1.0, j - j0)
+            riesgo = abs(entry - invalid) or 1e-9
+            rr_real = abs(target - entry) / riesgo
+            return ("ganada", rr_real, j - j0)
     j = fin - 1
     riesgo = abs(entry - invalid) or 1e-9
     r = (close[j] - entry) / riesgo * (1 if is_long else -1)
@@ -451,7 +453,7 @@ def main():
         print("Global tradeable: {} trades | ganadas {}% | R medio {} | R total {:.2f} | confluencia >= {}/{} factores".format(
             len(t_f), round((t_f["res"] == "ganada").mean() * 100, 1),
             round(t_f["r"].mean(), 3), round(float(t_f["r"].sum()), 2),
-            MIN_FACTORES, 8))
+            MIN_FACTORES, len(FACTORES_CONFLUENCIA)))
 
 
 if __name__ == "__main__":

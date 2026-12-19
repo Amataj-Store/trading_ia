@@ -103,15 +103,15 @@ def update_historial(
 
 
 if __name__ == "__main__":
-    # Medición vigente: 12m/8p, snapshot congelado, HTF convención A (ver docs/KNOWN_ISSUES.md)
+    # Medición vigente: 12m/8p, snapshot congelado, HTF convención A, R:R real (ver KNOWN_ISSUES.md)
     nuevos_datos = {
-        "Retroceso a FVG + desplazamiento": {"n": 5, "win": 60.0, "r": 0.2, "rr": 1.86, "be": 35.0},
-        "Retroceso a order block + desplazamiento": {"n": 1, "win": 100.0, "r": 1.0, "rr": 2.94, "be": 25.4},
-        "Retroceso a FVG": {"n": 92, "win": 70.7, "r": 0.413, "rr": 2.08, "be": 32.5},
-        "Retroceso a FVG (barrido en contra)": {"n": 374, "win": 65.0, "r": 0.299, "rr": 2.03, "be": 33.0},
-        "Barrido + reversión": {"n": 231, "win": 70.6, "r": 0.413, "rr": 1.93, "be": 34.1},
-        "Retroceso a order block (barrido en contra)": {"n": 60, "win": 68.3, "r": 0.367, "rr": 1.79, "be": 35.8},
-        "Retroceso a order block": {"n": 22, "win": 68.2, "r": 0.364, "rr": 1.82, "be": 35.5},
+        "Retroceso a FVG + desplazamiento": {"n": 5, "win": 60.0, "r": 0.814, "rr": 1.86, "be": 35.0},
+        "Retroceso a order block + desplazamiento": {"n": 1, "win": 100.0, "r": 2.94, "rr": 2.94, "be": 25.4},
+        "Retroceso a FVG": {"n": 92, "win": 70.7, "r": 1.148, "rr": 2.08, "be": 32.5},
+        "Retroceso a FVG (barrido en contra)": {"n": 374, "win": 65.0, "r": 0.916, "rr": 2.03, "be": 33.0},
+        "Barrido + reversión": {"n": 231, "win": 70.6, "r": 1.050, "rr": 1.93, "be": 34.1},
+        "Retroceso a order block (barrido en contra)": {"n": 60, "win": 68.3, "r": 0.885, "rr": 1.79, "be": 35.8},
+        "Retroceso a order block": {"n": 22, "win": 68.2, "r": 0.905, "rr": 1.82, "be": 35.5},
     }
     fecha_medicion = "2025-12-23 a 2026-12-18"
     params = {"meses": 12, "paso": 8}

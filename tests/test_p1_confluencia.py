@@ -11,7 +11,7 @@ from engine.smc import compute_smc
 CONFIG = {"contract_size": 100, "tick_size": 0.01, "tick_value": 0.1, "point": 0.01, "spread_points": 14}
 CLAVES = [
     "estructura_alineada", "ob_fresco", "fvg_abierto", "liquidez_barrida",
-    "momentum_rsi", "atr_favorable", "htf_a_favor", "sesion_activa",
+    "momentum_rsi", "atr_favorable", "htf_a_favor",
 ]
 HTF_UP = {
     "15m": {"bias": "alcista", "score": 4, "structure": "HH/HL"},
@@ -77,7 +77,7 @@ def test_lista_cerrada_de_factores_y_conteo():
     claves = [f["key"] for f in conf["factors"]]
     assert claves == CLAVES
     assert tuple(k for k, _ in FACTORES_CONFLUENCIA) == tuple(CLAVES)
-    assert conf["count"] == 8
+    assert conf["count"] == 7
     assert all(f["active"] for f in conf["factors"])
     assert conf["required"] == 0
     assert a["tradeable"] is True
@@ -85,29 +85,30 @@ def test_lista_cerrada_de_factores_y_conteo():
     # Cada condición apaga su factor y baja el conteo
     sin_rsi = _analyst(smc=_smc(rsi=50.0))
     assert not next(f for f in sin_rsi["confluence"]["factors"] if f["key"] == "momentum_rsi")["active"]
-    assert sin_rsi["confluence"]["count"] == 7
+    assert sin_rsi["confluence"]["count"] == 6
 
     sin_sweep = _analyst(smc=_smc(sweeps=[]))
     assert not next(f for f in sin_sweep["confluence"]["factors"] if f["key"] == "liquidez_barrida")["active"]
-    assert sin_sweep["confluence"]["count"] == 7
+    assert sin_sweep["confluence"]["count"] == 6
 
     sin_fvg = _analyst(smc=_smc(fvgs=[]))
     assert not next(f for f in sin_fvg["confluence"]["factors"] if f["key"] == "fvg_abierto")["active"]
-    assert sin_fvg["confluence"]["count"] == 7
+    assert sin_fvg["confluence"]["count"] == 6
 
+    # La sesión ya NO es factor (P1.2.0 retira la regresión blanda de P0) ni cambia el conteo
     fuera = _analyst(sesion=_sesion(activa=False))
-    assert not next(f for f in fuera["confluence"]["factors"] if f["key"] == "sesion_activa")["active"]
+    assert "sesion_activa" not in [f["key"] for f in fuera["confluence"]["factors"]]
     assert fuera["confluence"]["count"] == 7
 
 
 def test_umbral_minimo_gatea_tradeable_sin_cambiar_el_plan():
-    a_ok = _analyst(min_factores=8)
-    a_no = _analyst(min_factores=9)
+    a_ok = _analyst(min_factores=7)
+    a_no = _analyst(min_factores=8)
     assert a_ok["tradeable"] is True
     assert a_ok["state"] == "listo"
     assert a_no["tradeable"] is False
     assert a_no["state"] == "esperar"
-    assert any("Confluencia insuficiente: 8 de 8 factores activos (mínimo 9)" in w for w in a_no["warnings"])
+    assert any("Confluencia insuficiente: 7 de 7 factores activos (mínimo 8)" in w for w in a_no["warnings"])
     for k in ("direction", "entry", "invalid", "target", "rr", "confidence"):
         assert a_ok[k] == a_no[k], k
 
@@ -123,21 +124,25 @@ def test_umbral_bloquea_si_faltan_factores():
     assert b["confluence"]["count"] == 4
     assert b["tradeable"] is False
     assert b["state"] == "esperar"
-    assert any("Confluencia insuficiente: 4 de 8 factores activos (mínimo 5)" in w for w in b["warnings"])
+    assert any("Confluencia insuficiente: 4 de 7 factores activos (mínimo 5)" in w for w in b["warnings"])
 
 
-def test_sesion_es_contexto_no_bloquea_analisis_fuera_de_ventana():
-    # Fuera de Londres/NY, con 7 factores, el analista sigue dando dirección y plan
+def test_sesion_no_es_factor_ni_bloquea_fuera_de_ventana():
+    # Fuera de Londres/NY, con los 7 factores, el analista da dirección y plan igual
     a = _analyst(sesion=_sesion(activa=False), min_factores=MIN_FACTORES)
+    assert a["confluence"]["count"] == 7
+    assert "sesion_activa" not in [f["key"] for f in a["confluence"]["factors"]]
     assert a["direction"] == "long"
     assert a["state"] == "listo"
     assert a["entry"] is not None and a["invalid"] is not None and a["target"] is not None
     assert a["tradeable"] is True
 
 
-def test_min_factores_calibrado_en_snapshot_congelado():
-    # Calibración P1.2 (KNOWN_ISSUES.md punto 7): N=4 conserva 592/625 tradeable base
-    assert MIN_FACTORES == 4
+def test_min_factores_provisional_tras_retirar_sesion():
+    # P1.2.0: 7 factores, N=3 provisional (equivalente en backtest al 4/8 previo);
+    # P1.2.2 lo recalibra con R:R real. Ver KNOWN_ISSUES.md puntos 7-8.
+    assert MIN_FACTORES == 3
+    assert len(FACTORES_CONFLUENCIA) == 7
 
 
 def _serie_5m(n: int = 420) -> pd.DataFrame:

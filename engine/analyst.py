@@ -24,10 +24,13 @@ TF_SECONDS = {
 }
 
 # P1.2: lista cerrada de factores binarios de confluencia. `tradeable` exige al
-# menos MIN_FACTORES activos. Calibrado sobre el snapshot congelado (785 trades,
-# 625 tradeable base, HTF convención A): N=4 conserva 592 (94.7%), WR 69.09%
-# vs 68.48%, R medio 0.3824 vs 0.3702. Ver KNOWN_ISSUES.md punto 7.
-MIN_FACTORES = 4
+# menos MIN_FACTORES activos. Calibrado sobre el snapshot congelado (785 trades
+# todos los planes, 625 tradeable base, HTF convención A): N=4 de 8 conservaba
+# 592 (94.7%), WR 69.09% vs 68.48%. P1.2.0 retira `sesion_activa` (regresión
+# blanda de P0) -> 7 factores y N=3 provisional, equivalente exacto en la ventana
+# medida al 4/8 anterior (la sesión siempre estaba activa en el backtest).
+# Pendiente recalibrar N con R:R real en P1.2.2. Ver KNOWN_ISSUES.md puntos 7-8.
+MIN_FACTORES = 3
 
 FACTORES_CONFLUENCIA = (
     ("estructura_alineada", "Estructura alineada"),
@@ -37,7 +40,6 @@ FACTORES_CONFLUENCIA = (
     ("momentum_rsi", "Momentum RSI"),
     ("atr_favorable", "ATR favorable"),
     ("htf_a_favor", "HTF a favor"),
-    ("sesion_activa", "Sesión activa"),
 )
 
 
@@ -659,7 +661,6 @@ def build_analyst(
     )
     atr_favorable = bool(atr > 0 and spread_ok and spread_ratio <= 0.06)
     htf_a_favor = bool(htf_alignment == "a favor")
-    sesion_activa = bool(active and active.get("key") in ("londres", "ny"))
 
     factores_activos = {
         "estructura_alineada": estructura_alineada,
@@ -669,7 +670,6 @@ def build_analyst(
         "momentum_rsi": momentum_rsi,
         "atr_favorable": atr_favorable,
         "htf_a_favor": htf_a_favor,
-        "sesion_activa": sesion_activa,
     }
     factores = [
         {"key": k, "label": label, "active": bool(factores_activos.get(k))}
